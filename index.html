@@ -1,8 +1,13 @@
+```html
 <!DOCTYPE html>
 <html lang="en" dir="ltr" class="scroll-smooth bg-black">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Strict viewport lock to prevent pinch-zoom and double-tap zoom -->
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
   <title>ACBAI — Autonomous AI &amp; Frontier Agents on Telegram</title>
   <meta
     name="description"
@@ -33,15 +38,42 @@
   </script>
 
   <style>
-    /* Base reset & zero horizontal overflow */
+    /* Base reset, zero horizontal overflow & zoom lock via touch-action */
     html,
     body {
       background-color: #000000;
       color: #ffffff;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       overflow-x: hidden;
+      touch-action: pan-x pan-y;
+      -webkit-text-size-adjust: 100%;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Full Image Protection: disable drag, selection, long-press save & pointer targeting */
+    img,
+    .protected-media {
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      -moz-user-select: none !important;
+      -ms-user-select: none !important;
+      -webkit-user-drag: none !important;
+      -khtml-user-drag: none !important;
+      -webkit-touch-callout: none !important;
+      pointer-events: none !important;
+    }
+
+    /* Transparent Shield Layer over protected image containers */
+    .media-shield {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      pointer-events: none;
     }
 
     /* ACBAI Signature Brand Typography with smooth flowing gradient */
@@ -87,8 +119,9 @@
       filter: drop-shadow(0 0 22px rgba(32, 132, 255, 0.28));
     }
 
-    /* Neutral metallic-gray animated wordmark specifically inside the header */
-    #sticky-header .acbai-wordmark {
+    /* Neutral metallic-gray animated wordmark specifically inside the header & geo-block screen */
+    #sticky-header .acbai-wordmark,
+    #geo-block-overlay .acbai-wordmark-gray {
       background: linear-gradient(105deg, #71717a 0%, #d4d4d8 36%, #ffffff 55%, #a1a1aa 78%, #71717a 100%);
       background-size: 240% 240%;
       animation: acbaiGradientFlow 6.5s ease-in-out infinite;
@@ -98,7 +131,7 @@
       filter: drop-shadow(0 0 14px rgba(200, 200, 210, 0.16));
     }
 
-    /* Minimal Silky Gray Icon Badge for Header */
+    /* Minimal Silky Gray Icon Badge */
     .acbai-icon-badge {
       background:
         radial-gradient(circle at 86% 90%, rgba(212, 212, 218, 0.55) 0%, transparent 54%),
@@ -165,6 +198,22 @@
       transform: translateY(0);
     }
 
+    /* Subtle Dot Grid Backdrop for Geo-Block Screen */
+    .geo-dot-grid {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Hide main content cleanly when region is restricted */
+    body.geo-blocked #site-shell {
+      display: none !important;
+    }
+
+    body.geo-blocked {
+      overflow: hidden !important;
+      height: 100svh;
+    }
+
     /* Custom subtle scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
@@ -184,975 +233,1351 @@
 <body id="top" class="bg-black text-white selection:bg-white selection:text-black">
 
   <!-- ======================================================================= -->
-  <!-- FIXED MINIMAL HEADER WITH SOFT NEUTRAL-GRAY SCROLL HAZE                 -->
+  <!-- GEO-RESTRICTION OVERLAY (IRAN IP BLOCK — EXACT ACBAI MINIMAL THEME)     -->
   <!-- ======================================================================= -->
-  <header id="sticky-header" class="fixed top-0 inset-x-0 z-50">
-    <!-- Progressive soft haze layers revealed smoothly on scroll -->
-    <div class="header-haze" aria-hidden="true"></div>
-    <div class="header-glow-veil" aria-hidden="true"></div>
+  <div
+    id="geo-block-overlay"
+    class="fixed inset-0 z-[9999] hidden flex-col justify-between bg-black text-white overflow-y-auto"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="geo-block-title"
+  >
+    <!-- Minimal Dot Grid & Soft Vignette Matching ACBAI Aesthetic -->
+    <div class="fixed inset-0 geo-dot-grid opacity-55 pointer-events-none" aria-hidden="true"></div>
+    <div
+      class="fixed inset-0 pointer-events-none"
+      style="background: radial-gradient(ellipse 75% 70% at 50% 45%, transparent 15%, #000000 100%);"
+      aria-hidden="true"
+    ></div>
 
-    <div class="relative z-10 max-w-5xl mx-auto px-6 sm:px-10 h-16 sm:h-[70px] flex items-center justify-between">
-      <!-- Left: ACBAI Silky Gray Star Badge + Neutral Gray Animated Wordmark -->
-      <a href="#top" class="inline-flex items-center gap-2.5 group focus:outline-none py-2" aria-label="ACBAI Home">
-        <div class="w-8 h-8 rounded-[8px] acbai-icon-badge flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
-          <svg class="w-4 h-4 text-neutral-100 drop-shadow-[0_0_6px_rgba(255,255,255,0.45)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <!-- Top Minimal Brand Bar -->
+    <div class="relative z-10 max-w-5xl w-full mx-auto px-5 sm:px-8 lg:px-10 h-16 sm:h-[70px] flex items-center justify-between border-b border-white/10">
+      <div class="inline-flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-[8px] acbai-icon-badge flex items-center justify-center">
+          <svg class="w-4 h-4 text-neutral-100" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 0C12.7 7.6 16.4 11.3 24 12C16.4 12.7 12.7 16.4 12 24C11.3 16.4 7.6 12.7 0 12C7.6 11.3 11.3 7.6 12 0Z" />
           </svg>
         </div>
         <span class="inline-flex items-start">
-          <span class="acbai-wordmark text-lg sm:text-xl leading-none">ACBAI</span>
+          <span class="acbai-wordmark acbai-wordmark-gray text-lg sm:text-xl leading-none">ACBAI</span>
           <svg class="acbai-star-sway w-2.5 h-2.5 text-neutral-200 ml-0.5 -mt-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 0C12.7 7.6 16.4 11.3 24 12C16.4 12.7 12.7 16.4 12 24C11.3 16.4 7.6 12.7 0 12C7.6 11.3 11.3 7.6 12 0Z" />
           </svg>
         </span>
-      </a>
+      </div>
 
-      <!-- Right: Agents, Watch & Join links -->
-      <nav class="flex items-center gap-5 sm:gap-8 text-sm">
-        <a
-          href="#ai-agents"
-          class="hidden sm:inline-block text-neutral-400 hover:text-white transition-colors font-light py-2 px-1"
-        >
-          Agents
-        </a>
-        <button
-          id="open-demo-nav"
-          type="button"
-          class="text-neutral-400 hover:text-white transition-colors font-light py-2 px-1"
-        >
-          Watch
-        </button>
-        <a
-          href="https://t.me/ACB_AI"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="text-white hover:text-neutral-300 transition-colors font-normal py-2 px-1"
-        >
-          Join
-        </a>
-      </nav>
+      <span class="text-[11px] tracking-[0.26em] uppercase text-neutral-500 font-light">
+        HTTP 451 &middot; GEO-LOCK
+      </span>
     </div>
-  </header>
 
-  <main>
-    <!-- ===================================================================== -->
-    <!-- SECTION 1: HERO — DARK ARCHITECTURAL TOWERS (Reference 36921.jpg)     -->
-    <!-- ===================================================================== -->
-    <section class="relative min-h-[100svh] flex flex-col justify-between pt-20 sm:pt-24 pb-8 sm:pb-10 overflow-hidden bg-black">
-      <!-- Dramatic Looking-Up Architectural Skyscraper Towers Backdrop -->
-      <div class="absolute inset-0 z-0 pointer-events-none">
-        <img
-          src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2200&q=85"
-          alt="Futuristic dark glass architectural skyscrapers rising toward the night sky"
-          class="w-full h-full object-cover object-center opacity-55 filter saturate-[0.55] contrast-125 brightness-[0.58]"
-          onerror="this.src='https://placehold.co/1920x1080/09090b/3f3f46?text=ACBAI+TOWERS'"
-        />
-        <!-- Smooth atmospheric dark blue-slate & pure black melts -->
-        <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-[#070c14]/45 to-black"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/35 to-transparent"></div>
-        <div class="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black via-black/75 to-transparent"></div>
-      </div>
-
-      <!-- Top Eyebrow Label -->
-      <div class="relative z-10 max-w-5xl w-full mx-auto px-6 sm:px-10 pt-4 sm:pt-6">
-        <div class="inline-flex items-center gap-2 text-[11px] sm:text-xs tracking-[0.28em] uppercase text-neutral-400 font-light">
-          <svg class="w-2.5 h-2.5 text-[#7cc4ff]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 0C12.7 7.6 16.4 11.3 24 12C16.4 12.7 12.7 16.4 12 24C11.3 16.4 7.6 12.7 0 12C7.6 11.3 11.3 7.6 12 0Z" />
-          </svg>
-          <span>Autonomous AI &amp; Frontier Agents</span>
+    <!-- Center Editorial Restriction Message -->
+    <div class="relative z-10 max-w-5xl w-full mx-auto px-5 sm:px-8 lg:px-10 my-auto py-12 sm:py-16">
+      <div class="max-w-xl">
+        <div class="inline-flex items-center gap-2.5 text-[11px] sm:text-xs tracking-[0.28em] uppercase text-neutral-400 font-light mb-5 sm:mb-6">
+          <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+          <span>Regional Access Restricted</span>
         </div>
-      </div>
 
-      <!-- Center-Left Hero Content (Clean, no halo behind text) -->
-      <div class="relative z-10 max-w-5xl w-full mx-auto px-6 sm:px-10 my-auto py-14 sm:py-20">
-        <div class="max-w-lg">
-          <h1 class="inline-flex items-start mb-5">
-            <span class="acbai-wordmark text-5xl sm:text-6xl md:text-7xl leading-none">
-              ACBAI
-            </span>
-            <svg class="acbai-star-sway w-6 h-6 sm:w-8 sm:h-8 text-white ml-2 -mt-1 drop-shadow-[0_0_12px_rgba(120,200,255,0.7)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 0C12.7 7.6 16.4 11.3 24 12C16.4 12.7 12.7 16.4 12 24C11.3 16.4 7.6 12.7 0 12C7.6 11.3 11.3 7.6 12 0Z" />
-            </svg>
-          </h1>
+        <h1
+          id="geo-block-title"
+          class="text-3xl sm:text-5xl md:text-6xl font-light text-white leading-[1.12] tracking-[-0.025em] mb-5 sm:mb-6"
+        >
+          Access unavailable<br />
+          <span class="text-neutral-500">from your region.</span>
+        </h1>
 
-          <p class="text-lg sm:text-xl md:text-2xl font-light text-neutral-300 leading-snug mb-9 max-w-md">
-            The most epic AI intelligence and autonomous agent effort, built natively for Telegram
-          </p>
-
-          <!-- Primary & Secondary CTA Buttons -->
-          <div class="flex flex-wrap items-center gap-3.5 mb-7">
-            <a
-              href="https://t.me/ACB_AI"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center justify-center gap-3 bg-[#f2f2f2] hover:bg-white text-black text-sm font-medium px-6 py-3.5 rounded-[4px] transition-colors min-w-[168px]"
-            >
-              <span>Join @ACB_AI</span>
-              <span class="text-base leading-none" aria-hidden="true">&rsaquo;</span>
-            </a>
-
-            <button
-              id="open-demo-hero"
-              type="button"
-              class="inline-flex items-center justify-center gap-3 bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur-md text-white text-sm font-normal px-6 py-3.5 rounded-[4px] transition-colors min-w-[132px]"
-            >
-              <span>Watch</span>
-              <span class="text-base leading-none" aria-hidden="true">&rsaquo;</span>
-            </button>
-          </div>
-
-          <!-- Subtle Telegram Quick Handle & Copy Action -->
-          <div class="inline-flex items-center gap-3 text-xs text-neutral-400">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            <a
-              href="https://t.me/ACB_AI"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="hover:text-white transition-colors tracking-wide"
-            >
-              t.me/ACB_AI
-            </a>
-            <button
-              type="button"
-              data-copy-handle="@ACB_AI"
-              class="text-[10px] tracking-[0.2em] uppercase text-neutral-400 hover:text-white border border-white/15 rounded-[3px] px-2.5 py-1 transition-colors"
-            >
-              Copy
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bottom Hero Hairline & Sponsor Attribution Strip -->
-      <div class="relative z-10 max-w-5xl w-full mx-auto px-6 sm:px-10 pt-6 border-t border-white/15">
-        <div class="flex flex-wrap items-center justify-between gap-4 text-neutral-300 opacity-90">
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span class="text-[11px] sm:text-xs tracking-[0.22em] uppercase font-light text-neutral-500">
-              Powered by
-            </span>
-            <a
-              href="https://sponsoracb.ir"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-xs sm:text-sm tracking-[0.3em] uppercase font-normal text-neutral-200 hover:text-white transition-colors inline-flex items-center gap-2 group"
-            >
-              <span>SPONSORACB COMPANY</span>
-              <span class="text-xs tracking-normal text-neutral-500 group-hover:text-white transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">&#8599;</span>
-            </a>
-          </div>
-
-          <a
-            href="https://sponsoracb.ir"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-xs tracking-[0.16em] text-neutral-400 hover:text-white transition-colors underline underline-offset-4 decoration-white/20 hover:decoration-white/60"
-          >
-            sponsoracb.ir
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- EDITORIAL TRANSITION STATEMENT                                        -->
-    <!-- ===================================================================== -->
-    <section class="bg-black py-24 sm:py-32 px-6 sm:px-10">
-      <div class="max-w-5xl mx-auto">
-        <p class="reveal text-2xl sm:text-4xl md:text-5xl font-light text-neutral-500 leading-[1.22] tracking-[-0.02em] max-w-3xl">
-          ACBAI will close the gap between today's AI tools and the future's
+        <p class="text-sm sm:text-base font-light text-neutral-400 leading-relaxed mb-8">
+          ACBAI web access is currently restricted for connections originating from Iran (<span class="text-neutral-200 font-normal">IR</span>). Please switch to an international network or disable local routing to continue.
         </p>
-      </div>
-    </section>
 
-    <!-- ===================================================================== -->
-    <!-- SECTION 2: THE INTELLIGENCE SCALE — GALAXY (Reference 36888.jpg)      -->
-    <!-- ===================================================================== -->
-    <section class="relative min-h-[90vh] flex flex-col justify-end py-24 sm:py-32 px-6 sm:px-10 overflow-hidden bg-black">
-      <!-- Galaxy Backdrop -->
-      <div class="absolute inset-0 z-0 pointer-events-none">
-        <img
-          src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=2000&q=85"
-          alt="Deep space spiral galaxy representing the intelligence scale"
-          class="w-full h-full object-cover object-center opacity-75 filter saturate-[0.65] contrast-115"
-          onerror="this.src='https://placehold.co/1920x1080/09090b/52525b?text=THE+INTELLIGENCE+SCALE'"
-        />
-        <div class="absolute inset-0 bg-gradient-to-b from-black via-black/25 to-black"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-transparent"></div>
-      </div>
-
-      <div class="relative z-10 max-w-5xl w-full mx-auto">
-        <div class="reveal mb-14 sm:mb-20 max-w-2xl">
-          <p class="text-xs sm:text-sm text-neutral-400 mb-3 font-light">
-            The Intelligence Scale
-          </p>
-          <h2 class="text-4xl sm:text-5xl md:text-6xl font-light text-white leading-[1.12] tracking-[-0.025em]">
-            We aspire to build a frontier intelligence
-          </h2>
-        </div>
-
-        <!-- Type I / II / III Tier Rows -->
-        <div class="reveal divide-y divide-white/15 border-t border-b border-white/15">
-          <div class="py-6 sm:py-7 grid grid-cols-12 gap-4 items-baseline">
-            <span class="col-span-4 sm:col-span-3 text-sm sm:text-base font-light text-neutral-400">
-              Type I
-            </span>
-            <p class="col-span-8 sm:col-span-9 text-base sm:text-lg font-light text-neutral-300">
-              Harness instant language, code, and research across every domain
-            </p>
+        <!-- Minimal Telemetry Readout Table -->
+        <div class="divide-y divide-white/10 border-t border-b border-white/10 mb-9 text-xs sm:text-sm font-light">
+          <div class="py-3.5 flex items-center justify-between gap-4">
+            <span class="text-neutral-500 uppercase tracking-[0.2em] text-[11px]">Detected Region</span>
+            <span id="geo-region-value" class="text-neutral-200">Iran (IR)</span>
           </div>
-
-          <div class="py-6 sm:py-7 grid grid-cols-12 gap-4 items-baseline">
-            <span class="col-span-4 sm:col-span-3 text-sm sm:text-base font-light text-neutral-400">
-              Type II
-            </span>
-            <p class="col-span-8 sm:col-span-9 text-base sm:text-lg font-light text-neutral-300">
-              Deploy autonomous AI agents that plan, verify, and execute tasks end-to-end
-            </p>
+          <div class="py-3.5 flex items-center justify-between gap-4">
+            <span class="text-neutral-500 uppercase tracking-[0.2em] text-[11px]">Connection IP</span>
+            <span id="geo-ip-value" class="text-neutral-300 tabular-nums">Restricted</span>
           </div>
-
-          <div class="py-6 sm:py-7 grid grid-cols-12 gap-4 items-baseline">
-            <span class="col-span-4 sm:col-span-3 text-sm sm:text-base font-light text-neutral-200">
-              Type III
-            </span>
-            <p class="col-span-8 sm:col-span-9 text-base sm:text-lg font-light text-white">
-              Unify frontier neural reasoning inside one zero-friction Telegram gateway
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- SECTION 3: HARNESSING THE POWER OF AI — SOLAR (Reference 36890.jpg)   -->
-    <!-- ===================================================================== -->
-    <section class="relative min-h-[90vh] flex flex-col justify-end py-24 sm:py-32 px-6 sm:px-10 overflow-hidden bg-black">
-      <!-- Solar Plasma Backdrop -->
-      <div class="absolute inset-0 z-0 pointer-events-none">
-        <img
-          src="https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?auto=format&fit=crop&w=2000&q=85"
-          alt="Radiant solar energy surface representing frontier neural compute"
-          class="w-full h-full object-cover object-center opacity-85 filter contrast-125 brightness-[0.82]"
-          onerror="this.src='https://placehold.co/1920x1080/1c0f05/f97316?text=HARNESSING+AI+POWER'"
-        />
-        <div class="absolute inset-0 bg-gradient-to-b from-black via-black/15 to-black"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/35 to-transparent"></div>
-      </div>
-
-      <div class="relative z-10 max-w-5xl w-full mx-auto">
-        <div class="reveal max-w-xl">
-          <h2 class="text-4xl sm:text-5xl md:text-6xl font-light text-white leading-[1.1] tracking-[-0.025em] mb-10 sm:mb-12">
-            Harnessing the<br />
-            power of AI
-          </h2>
-
-          <ul class="divide-y divide-white/20 border-t border-b border-white/20">
-            <li class="py-5 text-base sm:text-lg font-light text-neutral-200">
-              Maximize human reasoning, creativity, and velocity
-            </li>
-            <li class="py-5 text-base sm:text-lg font-light text-neutral-200">
-              Orchestrate frontier AI models &amp; agents at scale
-            </li>
-            <li class="py-5 text-base sm:text-lg font-light text-neutral-200">
-              Deliver sub-second intelligence directly inside Telegram
-            </li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- SECTION 4: WE'RE BUILDERS (References 36892.jpg & 36894.jpg)          -->
-    <!-- ===================================================================== -->
-    <section class="bg-black py-24 sm:py-36 px-6 sm:px-10">
-      <div class="max-w-5xl mx-auto">
-        <div class="reveal mb-16 sm:mb-24 max-w-2xl">
-          <h2 class="text-4xl sm:text-5xl md:text-6xl font-light leading-[1.12] tracking-[-0.025em]">
-            <span class="text-white block">We're builders.</span>
-            <span class="text-neutral-500 block">We've done the impossible before.</span>
-          </h2>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-20">
-          <!-- Column 1: SPONSORACB COMPANY -->
-          <div class="reveal">
-            <div class="mb-7">
-              <p class="text-[11px] uppercase tracking-[0.26em] text-neutral-500 mb-2 font-light">
-                Powered by
-              </p>
-              <a
-                href="https://sponsoracb.ir"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-2.5 text-lg sm:text-xl tracking-[0.26em] font-light text-white hover:text-neutral-300 uppercase transition-colors group"
-              >
-                <span>SPONSORACB COMPANY</span>
-                <span class="text-xs tracking-normal text-neutral-500 group-hover:text-white transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">&#8599;</span>
-              </a>
-              <div class="mt-2">
-                <a
-                  href="https://sponsoracb.ir"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="text-xs tracking-[0.14em] text-neutral-500 hover:text-white transition-colors underline underline-offset-4 decoration-white/15 hover:decoration-white/50"
-                >
-                  https://sponsoracb.ir
-                </a>
-              </div>
-            </div>
-
-            <div class="space-y-6 text-neutral-400 text-[15px] sm:text-base font-light leading-relaxed">
-              <div class="space-y-2.5">
-                <p>Processed millions of intelligent prompts globally</p>
-                <p>Launched multi-step reasoning tuned for instant chat workflows</p>
-              </div>
-              <div class="space-y-2.5">
-                <p>Engineered ACBAI architecture to support massive concurrent scale</p>
-              </div>
-              <div class="space-y-2.5">
-                <p>Unified logic, coding, and structured data analysis in one engine</p>
-                <p>Deployed low-latency global inference nodes in record time</p>
-              </div>
-              <div>
-                <p>Built the cleanest zero-friction AI gateway directly in Telegram</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Column 2: ACBAI ENGINE -->
-          <div class="reveal">
-            <div class="mb-7">
-              <p class="text-[11px] uppercase tracking-[0.26em] text-neutral-500 mb-2 font-light">
-                Flagship AI Platform
-              </p>
-              <a
-                href="https://t.me/ACB_AI"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-2.5 text-lg sm:text-xl tracking-[0.28em] font-light text-white hover:text-neutral-300 uppercase transition-colors group"
-              >
-                <span>ACBAI ENGINE</span>
-                <span class="text-xs tracking-normal text-neutral-500 group-hover:text-white transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">&#8599;</span>
-              </a>
-              <div class="mt-2">
-                <a
-                  href="https://t.me/ACB_AI"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="text-xs tracking-[0.14em] text-neutral-500 hover:text-white transition-colors underline underline-offset-4 decoration-white/15 hover:decoration-white/50"
-                >
-                  https://t.me/ACB_AI
-                </a>
-              </div>
-            </div>
-
-            <div class="space-y-6 text-neutral-400 text-[15px] sm:text-base font-light leading-relaxed">
-              <div class="space-y-2.5">
-                <p>Pioneered autonomous agent execution inside native messaging</p>
-                <p>Eliminated logins, regional friction, and subscription sprawl</p>
-              </div>
-              <div class="space-y-2.5">
-                <p>Context-aware memory across long-running technical sessions</p>
-                <p>Built real-time multimodal comprehension for text, files &amp; code</p>
-              </div>
-              <div class="space-y-2.5">
-                <p>High-availability routing with sub-second response streaming</p>
-                <p>Designed for developers, creators, analysts, and daily thinkers</p>
-              </div>
-              <div>
-                <p>Always available at @ACB_AI on every device you own</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- SECTION 5: ARTIFICIAL INTELLIGENCE & AI AGENTS                        -->
-    <!-- ===================================================================== -->
-    <section id="ai-agents" class="bg-black py-24 sm:py-36 px-6 sm:px-10 border-t border-white/10">
-      <div class="max-w-5xl mx-auto">
-        <!-- Editorial Intro -->
-        <div class="reveal max-w-3xl mb-16 sm:mb-20">
-          <p class="text-xs sm:text-sm text-neutral-500 mb-3 font-light">
-            Artificial Intelligence &amp; Autonomous Agents
-          </p>
-          <h2 class="text-4xl sm:text-5xl md:text-6xl font-light text-white leading-[1.12] tracking-[-0.025em] mb-7">
-            Beyond chatbots:<br />
-            What is an AI Agent?
-          </h2>
-          <p class="text-base sm:text-lg font-light text-neutral-400 leading-relaxed">
-            Traditional AI models wait for a prompt and return a static reply. An <span class="text-white font-normal">AI Agent</span> goes further—it understands an objective, breaks it into logical steps, selects the right tools, verifies its own reasoning, and delivers finished outcomes automatically.
-          </p>
-        </div>
-
-        <!-- Foundation AI vs Autonomous Agents Two-Column Breakdown -->
-        <div class="reveal grid grid-cols-1 md:grid-cols-2 gap-10 sm:gap-14 pb-16 sm:pb-24 border-b border-white/10 mb-16 sm:mb-20">
-          <div>
-            <p class="text-[11px] uppercase tracking-[0.26em] text-neutral-500 mb-3 font-light">
-              Foundation AI Models
-            </p>
-            <h3 class="text-xl sm:text-2xl font-light text-white mb-4">
-              Deep Understanding &amp; Synthesis
-            </h3>
-            <p class="text-sm sm:text-base font-light text-neutral-400 leading-relaxed">
-              Large neural networks trained on vast technical, scientific, and creative knowledge. They excel at rapid explanation, translation, brainstorming, and summarizing complex material on demand.
-            </p>
-          </div>
-
-          <div>
-            <p class="text-[11px] uppercase tracking-[0.26em] text-neutral-500 mb-3 font-light">
-              Autonomous AI Agents
-            </p>
-            <h3 class="text-xl sm:text-2xl font-light text-white mb-4">
-              Planning, Memory &amp; Execution
-            </h3>
-            <p class="text-sm sm:text-base font-light text-neutral-400 leading-relaxed">
-              Goal-driven systems powered by frontier models that combine structured reasoning, persistent context, and iterative self-checking—turning raw ideas into production-ready code, research briefs, and multi-step plans.
-            </p>
+          <div class="py-3.5 flex items-center justify-between gap-4">
+            <span class="text-neutral-500 uppercase tracking-[0.2em] text-[11px]">Status</span>
+            <span class="text-red-400">Blocked by Policy</span>
           </div>
         </div>
 
-        <!-- What AI Agents Can Do For You (Clean Minimal 01–06 List matching 36924.jpg) -->
-        <div class="reveal max-w-3xl">
-          <p class="text-xs sm:text-sm text-neutral-500 pb-4 border-b border-white/15 font-light">
-            What AI Agents can do for you
-          </p>
+        <!-- Actions: Retry Network Verification -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-3.5">
+          <button
+            id="geo-retry-btn"
+            type="button"
+            class="inline-flex items-center justify-center gap-3 bg-[#f2f2f2] hover:bg-white text-black text-sm font-medium px-6 py-3.5 rounded-[4px] transition-colors w-full sm:w-auto sm:min-w-[172px]"
+          >
+            <span id="geo-retry-label">Verify Connection</span>
+            <span class="text-base leading-none" aria-hidden="true">&rsaquo;</span>
+          </button>
 
-          <ol class="divide-y divide-white/10">
-            <li class="py-6 flex items-baseline gap-6 group">
-              <span class="text-xs text-neutral-600 tabular-nums shrink-0 group-hover:text-neutral-300 transition-colors">01</span>
-              <div>
-                <h4 class="text-base sm:text-lg font-light text-neutral-200 group-hover:text-white transition-colors">
-                  Deep Research &amp; Synthesis
-                </h4>
-                <p class="text-sm font-light text-neutral-500 mt-1 leading-relaxed">
-                  Analyzes dense documents, compares perspectives, extracts key facts, and turns hours of research into clear executive summaries.
-                </p>
-              </div>
-            </li>
-
-            <li class="py-6 flex items-baseline gap-6 group">
-              <span class="text-xs text-neutral-600 tabular-nums shrink-0 group-hover:text-neutral-300 transition-colors">02</span>
-              <div>
-                <h4 class="text-base sm:text-lg font-light text-neutral-200 group-hover:text-white transition-colors">
-                  Autonomous Engineering &amp; Coding
-                </h4>
-                <p class="text-sm font-light text-neutral-500 mt-1 leading-relaxed">
-                  Architects full-stack features, detects subtle bugs, writes clean tests, and refactors complex codebases across modern languages.
-                </p>
-              </div>
-            </li>
-
-            <li class="py-6 flex items-baseline gap-6 group">
-              <span class="text-xs text-neutral-600 tabular-nums shrink-0 group-hover:text-neutral-300 transition-colors">03</span>
-              <div>
-                <h4 class="text-base sm:text-lg font-light text-neutral-200 group-hover:text-white transition-colors">
-                  Multi-Step Workflow Automation
-                </h4>
-                <p class="text-sm font-light text-neutral-500 mt-1 leading-relaxed">
-                  Plans complex operations, drafts structured communications, and transforms rough notes into repeatable execution checklists.
-                </p>
-              </div>
-            </li>
-
-            <li class="py-6 flex items-baseline gap-6 group">
-              <span class="text-xs text-neutral-600 tabular-nums shrink-0 group-hover:text-neutral-300 transition-colors">04</span>
-              <div>
-                <h4 class="text-base sm:text-lg font-light text-neutral-200 group-hover:text-white transition-colors">
-                  Multimodal Vision &amp; Document Analysis
-                </h4>
-                <p class="text-sm font-light text-neutral-500 mt-1 leading-relaxed">
-                  Interprets charts, screenshots, PDFs, and structured tables to uncover insights and answer precise follow-up questions.
-                </p>
-              </div>
-            </li>
-
-            <li class="py-6 flex items-baseline gap-6 group">
-              <span class="text-xs text-neutral-600 tabular-nums shrink-0 group-hover:text-neutral-300 transition-colors">05</span>
-              <div>
-                <h4 class="text-base sm:text-lg font-light text-neutral-200 group-hover:text-white transition-colors">
-                  Strategic Reasoning &amp; Decision Support
-                </h4>
-                <p class="text-sm font-light text-neutral-500 mt-1 leading-relaxed">
-                  Models trade-offs, stress-tests product or business assumptions, and constructs clear step-by-step roadmaps.
-                </p>
-              </div>
-            </li>
-
-            <li class="py-6 flex items-baseline gap-6 group">
-              <span class="text-xs text-neutral-600 tabular-nums shrink-0 group-hover:text-neutral-300 transition-colors">06</span>
-              <div>
-                <h4 class="text-base sm:text-lg font-light text-neutral-200 group-hover:text-white transition-colors">
-                  Instant Execution Inside Telegram
-                </h4>
-                <p class="text-sm font-light text-neutral-500 mt-1 leading-relaxed">
-                  Runs directly inside @ACB_AI without heavy apps or dashboards—putting autonomous intelligence in your pocket 24/7.
-                </p>
-              </div>
-            </li>
-          </ol>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- SECTION 6: AI ENGINE ARCHITECTURE (Reference 36896.jpg)               -->
-    <!-- ===================================================================== -->
-    <section class="relative min-h-[85vh] flex items-center py-24 sm:py-32 px-6 sm:px-10 overflow-hidden bg-black">
-      <!-- Futuristic Compute Facility Backdrop -->
-      <div class="absolute inset-0 z-0 pointer-events-none">
-        <img
-          src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=2000&q=85"
-          alt="High-density AI server infrastructure built for global speed"
-          class="w-full h-full object-cover object-center opacity-55 filter saturate-[0.55] contrast-115 brightness-[0.62]"
-          onerror="this.src='https://placehold.co/1920x1080/09090b/52525b?text=AI+INFRASTRUCTURE'"
-        />
-        <div class="absolute inset-0 bg-gradient-to-b from-black via-black/30 to-black"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/35"></div>
-      </div>
-
-      <div class="relative z-10 max-w-5xl w-full mx-auto">
-        <div class="reveal max-w-xl sm:ml-auto">
-          <h2 class="text-4xl sm:text-5xl md:text-6xl font-light text-white leading-[1.12] tracking-[-0.025em] mb-6">
-            An AI engine built for speed and scale
-          </h2>
-          <p class="text-base sm:text-lg font-light text-neutral-300 leading-relaxed mb-9 max-w-md">
-            Combining reasoning, memory, and autonomous agent workflows all under one roof inside Telegram.
-          </p>
           <a
             href="https://t.me/ACB_AI"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center justify-center gap-3 bg-[#f2f2f2] hover:bg-white text-black text-sm font-medium px-6 py-3.5 rounded-[4px] transition-colors"
+            class="inline-flex items-center justify-center gap-2.5 bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-neutral-200 hover:text-white text-sm font-light px-6 py-3.5 rounded-[4px] transition-colors w-full sm:w-auto"
           >
-            <span>Launch @ACB_AI</span>
+            <span>Telegram @ACB_AI</span>
             <span class="text-base leading-none" aria-hidden="true">&rsaquo;</span>
           </a>
         </div>
       </div>
-    </section>
+    </div>
+
+    <!-- Bottom Minimal Attribution -->
+    <div class="relative z-10 max-w-5xl w-full mx-auto px-5 sm:px-8 lg:px-10 py-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-500 font-light">
+      <span>Powered by SPONSORACB COMPANY</span>
+      <span>&copy; 2026 ACBAI. All rights reserved.</span>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN SITE SHELL (Wrapped cleanly for instant geo-lock toggle)           -->
+  <!-- ======================================================================= -->
+  <div id="site-shell">
 
     <!-- ===================================================================== -->
-    <!-- SECTION 7: CLOUD NEURAL COMPUTE & TELEGRAM (Reference 36902.jpg)      -->
+    <!-- FIXED MINIMAL HEADER WITH SOFT NEUTRAL-GRAY SCROLL HAZE               -->
     <!-- ===================================================================== -->
-    <section class="bg-black pb-24 sm:pb-36 overflow-hidden">
-      <!-- Orbital / Always-Online Visual Banner -->
-      <div class="relative w-full h-64 sm:h-80 md:h-[420px] overflow-hidden mb-14 sm:mb-20">
-        <img
-          src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=2000&q=85"
-          alt="Global illuminated orbital network representing always-online Telegram AI"
-          class="w-full h-full object-cover object-center opacity-85 filter contrast-115 brightness-[0.75]"
-          onerror="this.src='https://placehold.co/1920x700/09090b/52525b?text=ALWAYS+ONLINE'"
-        />
-        <div class="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black"></div>
+    <header id="sticky-header" class="fixed top-0 inset-x-0 z-50">
+      <!-- Progressive soft haze layers revealed smoothly on scroll -->
+      <div class="header-haze" aria-hidden="true"></div>
+      <div class="header-glow-veil" aria-hidden="true"></div>
 
-        <!-- Bold Top-Right Display Typography matching reference 36902.jpg -->
-        <div class="absolute inset-0 max-w-5xl mx-auto px-6 sm:px-10 flex items-center justify-end">
-          <div class="reveal text-right select-none">
-            <p class="text-[11px] sm:text-xs font-extrabold tracking-[0.24em] uppercase text-neutral-200 mb-1">
-              IT'S
+      <div class="relative z-10 max-w-5xl mx-auto px-5 sm:px-8 lg:px-10 h-16 sm:h-[70px] flex items-center justify-between">
+        <!-- Left: ACBAI Silky Gray Star Badge + Neutral Gray Animated Wordmark -->
+        <a href="#top" class="inline-flex items-center gap-2.5 group focus:outline-none py-2" aria-label="ACBAI Home">
+          <div class="w-8 h-8 rounded-[8px] acbai-icon-badge flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
+            <svg class="w-4 h-4 text-neutral-100 drop-shadow-[0_0_6px_rgba(255,255,255,0.45)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 0C12.7 7.6 16.4 11.3 24 12C16.4 12.7 12.7 16.4 12 24C11.3 16.4 7.6 12.7 0 12C7.6 11.3 11.3 7.6 12 0Z" />
+            </svg>
+          </div>
+          <span class="inline-flex items-start">
+            <span class="acbai-wordmark text-lg sm:text-xl leading-none">ACBAI</span>
+            <svg class="acbai-star-sway w-2.5 h-2.5 text-neutral-200 ml-0.5 -mt-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 0C12.7 7.6 16.4 11.3 24 12C16.4 12.7 12.7 16.4 12 24C11.3 16.4 7.6 12.7 0 12C7.6 11.3 11.3 7.6 12 0Z" />
+            </svg>
+          </span>
+        </a>
+
+        <!-- Right: Agents, Watch & Join links -->
+        <nav class="flex items-center gap-4 sm:gap-8 text-sm">
+          <a
+            href="#ai-agents"
+            class="hidden sm:inline-block text-neutral-400 hover:text-white transition-colors font-light py-2 px-1"
+          >
+            Agents
+          </a>
+          <button
+            id="open-demo-nav"
+            type="button"
+            class="text-neutral-400 hover:text-white transition-colors font-light py-2 px-1"
+          >
+            Watch
+          </button>
+          <a
+            href="https://t.me/ACB_AI"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-white hover:text-neutral-300 transition-colors font-normal py-2 px-1"
+          >
+            Join
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- =================================================================== -->
+      <!-- SECTION 1: HERO — DARK ARCHITECTURAL TOWERS                         -->
+      <!-- =================================================================== -->
+      <section class="relative min-h-[100svh] flex flex-col justify-between pt-20 sm:pt-24 pb-7 sm:pb-10 overflow-hidden bg-black">
+        <!-- Dramatic Looking-Up Architectural Skyscraper Towers Backdrop (Locked) -->
+        <div class="absolute inset-0 z-0 pointer-events-none select-none">
+          <img
+            src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2200&q=85"
+            alt="Futuristic dark glass architectural skyscrapers rising toward the night sky"
+            draggable="false"
+            class="protected-media w-full h-full object-cover object-center opacity-55 filter saturate-[0.55] contrast-125 brightness-[0.58]"
+            onerror="this.src='https://placehold.co/1920x1080/09090b/3f3f46?text=ACBAI+TOWERS'"
+          />
+          <div class="media-shield" aria-hidden="true"></div>
+          <!-- Smooth atmospheric dark blue-slate & pure black melts -->
+          <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-[#070c14]/45 to-black"></div>
+          <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/35 to-transparent"></div>
+          <div class="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black via-black/75 to-transparent"></div>
+        </div>
+
+        <!-- Center-Left Hero Content -->
+        <div class="relative z-10 max-w-5xl w-full mx-auto px-5 sm:px-8 lg:px-10 my-auto py-12 sm:py-20">
+          <div class="max-w-lg">
+            <h1 class="inline-flex items-start mb-4 sm:mb-5">
+              <span class="acbai-wordmark text-[2.85rem] sm:text-6xl md:text-7xl leading-none">
+                ACBAI
+              </span>
+              <svg class="acbai-star-sway w-5 h-5 sm:w-8 sm:h-8 text-white ml-1.5 sm:ml-2 -mt-0.5 sm:-mt-1 drop-shadow-[0_0_12px_rgba(120,200,255,0.7)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 0C12.7 7.6 16.4 11.3 24 12C16.4 12.7 12.7 16.4 12 24C11.3 16.4 7.6 12.7 0 12C7.6 11.3 11.3 7.6 12 0Z" />
+              </svg>
+            </h1>
+
+            <p class="text-base sm:text-xl md:text-2xl font-light text-neutral-300 leading-relaxed sm:leading-snug mb-8 sm:mb-9 max-w-md">
+              The most epic AI intelligence and autonomous agent effort, built natively for Telegram
             </p>
-            <p class="text-3xl sm:text-5xl md:text-6xl font-black uppercase tracking-[-0.04em] leading-[0.88] text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.85)]">
-              ALWAYS<br />
-              ONLINE<span class="text-xs sm:text-base font-bold align-baseline ml-1 tracking-normal">IN</span><br />
-              TELEGRAM
-            </p>
+
+            <!-- Primary & Secondary CTA Buttons -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-3.5 mb-7">
+              <a
+                href="https://t.me/ACB_AI"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-3 bg-[#f2f2f2] hover:bg-white text-black text-sm font-medium px-6 py-3.5 rounded-[4px] transition-colors w-full sm:w-auto sm:min-w-[168px]"
+              >
+                <span>Join @ACB_AI</span>
+                <span class="text-base leading-none" aria-hidden="true">&rsaquo;</span>
+              </a>
+
+              <button
+                id="open-demo-hero"
+                type="button"
+                class="inline-flex items-center justify-center gap-3 bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur-md text-white text-sm font-normal px-6 py-3.5 rounded-[4px] transition-colors w-full sm:w-auto sm:min-w-[132px]"
+              >
+                <span>Watch</span>
+                <span class="text-base leading-none" aria-hidden="true">&rsaquo;</span>
+              </button>
+            </div>
+
+            <!-- Subtle Telegram Quick Handle & Copy Action -->
+            <div class="inline-flex items-center gap-3 text-xs text-neutral-400">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <a
+                href="https://t.me/ACB_AI"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hover:text-white transition-colors tracking-wide"
+              >
+                t.me/ACB_AI
+              </a>
+              <button
+                type="button"
+                data-copy-handle="@ACB_AI"
+                class="text-[10px] tracking-[0.2em] uppercase text-neutral-400 hover:text-white border border-white/15 rounded-[3px] px-2.5 py-1 transition-colors"
+              >
+                Copy
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Section Heading & Clean 01–06 Friction List -->
-      <div class="max-w-5xl mx-auto px-6 sm:px-10">
-        <div class="reveal max-w-2xl mb-14 sm:mb-16">
-          <p class="text-xs sm:text-sm text-neutral-500 mb-3 font-light">
-            Cloud neural compute
+        <!-- Bottom Hero Hairline & Sponsor Attribution Strip -->
+        <div class="relative z-10 max-w-5xl w-full mx-auto px-5 sm:px-8 lg:px-10 pt-5 sm:pt-6 border-t border-white/15">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 text-neutral-300 opacity-90">
+            <div class="flex flex-wrap items-center gap-x-2.5 sm:gap-x-3 gap-y-1">
+              <span class="text-[10px] sm:text-xs tracking-[0.22em] uppercase font-light text-neutral-500">
+                Powered by
+              </span>
+              <a
+                href="https://sponsoracb.ir"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[11px] sm:text-sm tracking-[0.22em] sm:tracking-[0.3em] uppercase font-normal text-neutral-200 hover:text-white transition-colors inline-flex items-center gap-1.5 sm:gap-2 group"
+              >
+                <span>SPONSORACB COMPANY</span>
+                <span class="text-xs tracking-normal text-neutral-500 group-hover:text-white transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">&#8599;</span>
+              </a>
+            </div>
+
+            <a
+              href="https://sponsoracb.ir"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-xs tracking-[0.16em] text-neutral-400 hover:text-white transition-colors underline underline-offset-4 decoration-white/20 hover:decoration-white/60 w-fit"
+            >
+              sponsoracb.ir
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- EDITORIAL TRANSITION STATEMENT                                      -->
+      <!-- =================================================================== -->
+      <section class="bg-black py-16 sm:py-28 lg:py-32 px-5 sm:px-8 lg:px-10">
+        <div class="max-w-5xl mx-auto">
+          <p class="reveal text-2xl sm:text-4xl md:text-5xl font-light text-neutral-500 leading-[1.24] tracking-[-0.02em] max-w-3xl">
+            ACBAI will close the gap between today's AI tools and the future's
           </p>
-          <h2 class="text-4xl sm:text-5xl md:text-6xl font-light text-white leading-[1.12] tracking-[-0.025em]">
-            Telegram: the only truly scalable interface for the future of AI
-          </h2>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SECTION 2: THE INTELLIGENCE SCALE — GALAXY                          -->
+      <!-- =================================================================== -->
+      <section class="relative min-h-[82svh] sm:min-h-[90vh] flex flex-col justify-end py-20 sm:py-32 px-5 sm:px-8 lg:px-10 overflow-hidden bg-black">
+        <!-- Galaxy Backdrop (Locked) -->
+        <div class="absolute inset-0 z-0 pointer-events-none select-none">
+          <img
+            src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=2000&q=85"
+            alt="Deep space spiral galaxy representing the intelligence scale"
+            draggable="false"
+            class="protected-media w-full h-full object-cover object-center opacity-75 filter saturate-[0.65] contrast-115"
+            onerror="this.src='https://placehold.co/1920x1080/09090b/52525b?text=THE+INTELLIGENCE+SCALE'"
+          />
+          <div class="media-shield" aria-hidden="true"></div>
+          <div class="absolute inset-0 bg-gradient-to-b from-black via-black/25 to-black"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-transparent"></div>
         </div>
 
-        <div class="reveal max-w-2xl">
-          <p class="text-xs sm:text-sm text-neutral-500 pb-4 border-b border-white/15 font-light">
-            Friction of legacy AI platforms eliminated
-          </p>
-
-          <ol class="divide-y divide-white/10">
-            <li class="py-5 flex items-baseline gap-6 group">
-              <span class="text-xs text-neutral-600 tabular-nums group-hover:text-neutral-300 transition-colors">01</span>
-              <span class="text-base sm:text-lg font-light text-neutral-300 group-hover:text-white transition-colors">
-                Regional barriers &amp; VPN friction
-              </span>
-            </li>
-            <li class="py-5 flex items-baseline gap-6 group">
-              <span class="text-xs text-neutral-600 tabular-nums group-hover:text-neutral-300 transition-colors">02</span>
-              <span class="text-base sm:text-lg font-light text-neutral-300 group-hover:text-white transition-colors">
-                Complex sign-ups &amp; verification
-              </span>
-            </li>
-            <li class="py-5 flex items-baseline gap-6 group">
-              <span class="text-xs text-neutral-600 tabular-nums group-hover:text-neutral-300 transition-colors">03</span>
-              <span class="text-base sm:text-lg font-light text-neutral-300 group-hover:text-white transition-colors">
-                Multiple costly subscriptions
-              </span>
-            </li>
-            <li class="py-5 flex items-baseline gap-6 group">
-              <span class="text-xs text-neutral-600 tabular-nums group-hover:text-neutral-300 transition-colors">04</span>
-              <span class="text-base sm:text-lg font-light text-neutral-300 group-hover:text-white transition-colors">
-                Fragmented text, code &amp; vision tools
-              </span>
-            </li>
-            <li class="py-5 flex items-baseline gap-6 group">
-              <span class="text-xs text-neutral-600 tabular-nums group-hover:text-neutral-300 transition-colors">05</span>
-              <span class="text-base sm:text-lg font-light text-neutral-300 group-hover:text-white transition-colors">
-                Latency spikes &amp; server downtime
-              </span>
-            </li>
-            <li class="py-5 flex items-baseline gap-6 group">
-              <span class="text-xs text-neutral-600 tabular-nums group-hover:text-neutral-300 transition-colors">06</span>
-              <span class="text-base sm:text-lg font-light text-neutral-300 group-hover:text-white transition-colors">
-                Heavy standalone app installations
-              </span>
-            </li>
-          </ol>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- SECTION 8: SCALING FOR MASSIVE CAPACITY (Full-Bleed Neural Cubes)     -->
-    <!-- ===================================================================== -->
-    <section class="relative bg-black pt-24 sm:pt-36 pb-12 sm:pb-20 overflow-hidden">
-      <div class="max-w-5xl mx-auto px-6 sm:px-10">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-end mb-14 sm:mb-20">
-          <div class="reveal lg:col-span-7">
-            <p class="text-xs sm:text-sm text-neutral-500 mb-3 font-light">
-              Hyperscale infrastructure
+        <div class="relative z-10 max-w-5xl w-full mx-auto">
+          <div class="reveal mb-12 sm:mb-20 max-w-2xl">
+            <p class="text-xs sm:text-sm text-neutral-400 mb-3 font-light">
+              The Intelligence Scale
             </p>
-            <h2 class="text-4xl sm:text-5xl md:text-6xl font-light text-white leading-[1.12] tracking-[-0.025em]">
-              Scaling for<br />
-              massive capacity
+            <h2 class="text-[2rem] sm:text-5xl md:text-6xl font-light text-white leading-[1.12] tracking-[-0.025em]">
+              We aspire to build a frontier intelligence
             </h2>
           </div>
 
-          <p class="reveal lg:col-span-5 text-sm sm:text-base font-light text-neutral-400 leading-relaxed">
-            Distributed GPU clusters and adaptive neural routing engineered to serve millions of concurrent reasoning, code, and agent tasks without bottlenecks.
-          </p>
+          <!-- Type I / II / III Tier Rows -->
+          <div class="reveal divide-y divide-white/15 border-t border-b border-white/15">
+            <div class="py-5 sm:py-7 grid grid-cols-1 sm:grid-cols-12 gap-1.5 sm:gap-4 items-baseline">
+              <span class="sm:col-span-3 text-xs sm:text-base font-light text-neutral-400 uppercase sm:normal-case tracking-wider sm:tracking-normal">
+                Type I
+              </span>
+              <p class="sm:col-span-9 text-[15px] sm:text-lg font-light text-neutral-300 leading-relaxed">
+                Harness instant language, code, and research across every domain
+              </p>
+            </div>
+
+            <div class="py-5 sm:py-7 grid grid-cols-1 sm:grid-cols-12 gap-1.5 sm:gap-4 items-baseline">
+              <span class="sm:col-span-3 text-xs sm:text-base font-light text-neutral-400 uppercase sm:normal-case tracking-wider sm:tracking-normal">
+                Type II
+              </span>
+              <p class="sm:col-span-9 text-[15px] sm:text-lg font-light text-neutral-300 leading-relaxed">
+                Deploy autonomous AI agents that plan, verify, and execute tasks end-to-end
+              </p>
+            </div>
+
+            <div class="py-5 sm:py-7 grid grid-cols-1 sm:grid-cols-12 gap-1.5 sm:gap-4 items-baseline">
+              <span class="sm:col-span-3 text-xs sm:text-base font-light text-neutral-200 uppercase sm:normal-case tracking-wider sm:tracking-normal">
+                Type III
+              </span>
+              <p class="sm:col-span-9 text-[15px] sm:text-lg font-light text-white leading-relaxed">
+                Unify frontier neural reasoning inside one zero-friction Telegram gateway
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SECTION 3: HARNESSING THE POWER OF AI — SOLAR                       -->
+      <!-- =================================================================== -->
+      <section class="relative min-h-[82svh] sm:min-h-[90vh] flex flex-col justify-end py-20 sm:py-32 px-5 sm:px-8 lg:px-10 overflow-hidden bg-black">
+        <!-- Solar Plasma Backdrop (Locked) -->
+        <div class="absolute inset-0 z-0 pointer-events-none select-none">
+          <img
+            src="https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?auto=format&fit=crop&w=2000&q=85"
+            alt="Radiant solar energy surface representing frontier neural compute"
+            draggable="false"
+            class="protected-media w-full h-full object-cover object-center opacity-85 filter contrast-125 brightness-[0.82]"
+            onerror="this.src='https://placehold.co/1920x1080/1c0f05/f97316?text=HARNESSING+AI+POWER'"
+          />
+          <div class="media-shield" aria-hidden="true"></div>
+          <div class="absolute inset-0 bg-gradient-to-b from-black via-black/15 to-black"></div>
+          <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/35 to-transparent"></div>
         </div>
 
-        <!-- Stacked cleanly on mobile, 3-column on desktop -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-12 sm:gap-14 mb-16 sm:mb-24">
-          <div class="reveal">
-            <div class="text-4xl sm:text-5xl md:text-[3.5rem] font-light tracking-[-0.03em] text-white mb-2.5">
-              100 Billion+
+        <div class="relative z-10 max-w-5xl w-full mx-auto">
+          <div class="reveal max-w-xl">
+            <h2 class="text-[2.15rem] sm:text-5xl md:text-6xl font-light text-white leading-[1.1] tracking-[-0.025em] mb-8 sm:mb-12">
+              Harnessing the<br />
+              power of AI
+            </h2>
+
+            <ul class="divide-y divide-white/20 border-t border-b border-white/20">
+              <li class="py-4 sm:py-5 text-[15px] sm:text-lg font-light text-neutral-200">
+                Maximize human reasoning, creativity, and velocity
+              </li>
+              <li class="py-4 sm:py-5 text-[15px] sm:text-lg font-light text-neutral-200">
+                Orchestrate frontier AI models &amp; agents at scale
+              </li>
+              <li class="py-4 sm:py-5 text-[15px] sm:text-lg font-light text-neutral-200">
+                Deliver sub-second intelligence directly inside Telegram
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SECTION 4: WE'RE BUILDERS                                           -->
+      <!-- =================================================================== -->
+      <section class="bg-black py-20 sm:py-32 lg:py-36 px-5 sm:px-8 lg:px-10">
+        <div class="max-w-5xl mx-auto">
+          <div class="reveal mb-14 sm:mb-24 max-w-2xl">
+            <h2 class="text-[2rem] sm:text-5xl md:text-6xl font-light leading-[1.12] tracking-[-0.025em]">
+              <span class="text-white block">We're builders.</span>
+              <span class="text-neutral-500 block">We've done the impossible before.</span>
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-14 md:gap-20">
+            <!-- Column 1: SPONSORACB COMPANY -->
+            <div class="reveal">
+              <div class="mb-7">
+                <p class="text-[11px] uppercase tracking-[0.26em] text-neutral-500 mb-2 font-light">
+                  Powered by
+                </p>
+                <a
+                  href="https://sponsoracb.ir"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-2.5 text-lg sm:text-xl tracking-[0.26em] font-light text-white hover:text-neutral-300 uppercase transition-colors group"
+                >
+                  <span>SPONSORACB COMPANY</span>
+                  <span class="text-xs tracking-normal text-neutral-500 group-hover:text-white transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">&#8599;</span>
+                </a>
+                <div class="mt-2">
+                  <a
+                    href="https://sponsoracb.ir"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-xs tracking-[0.14em] text-neutral-500 hover:text-white transition-colors underline underline-offset-4 decoration-white/15 hover:decoration-white/50"
+                  >
+                    https://sponsoracb.ir
+                  </a>
+                </div>
+              </div>
+
+              <div class="space-y-6 text-neutral-400 text-[15px] sm:text-base font-light leading-relaxed">
+                <div class="space-y-2.5">
+                  <p>Processed millions of intelligent prompts globally</p>
+                  <p>Launched multi-step reasoning tuned for instant chat workflows</p>
+                </div>
+                <div class="space-y-2.5">
+                  <p>Engineered ACBAI architecture to support massive concurrent scale</p>
+                </div>
+                <div class="space-y-2.5">
+                  <p>Unified logic, coding, and structured data analysis in one engine</p>
+                  <p>Deployed low-latency global inference nodes in record time</p>
+                </div>
+                <div>
+                  <p>Built the cleanest zero-friction AI gateway directly in Telegram</p>
+                </div>
+              </div>
             </div>
-            <p class="text-sm sm:text-base font-light text-neutral-500">
-              Neural parameters powering deep reasoning
+
+            <!-- Column 2: ACBAI ENGINE -->
+            <div class="reveal">
+              <div class="mb-7">
+                <p class="text-[11px] uppercase tracking-[0.26em] text-neutral-500 mb-2 font-light">
+                  Flagship AI Platform
+                </p>
+                <a
+                  href="https://t.me/ACB_AI"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-2.5 text-lg sm:text-xl tracking-[0.28em] font-light text-white hover:text-neutral-300 uppercase transition-colors group"
+                >
+                  <span>ACBAI ENGINE</span>
+                  <span class="text-xs tracking-normal text-neutral-500 group-hover:text-white transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">&#8599;</span>
+                </a>
+                <div class="mt-2">
+                  <a
+                    href="https://t.me/ACB_AI"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-xs tracking-[0.14em] text-neutral-500 hover:text-white transition-colors underline underline-offset-4 decoration-white/15 hover:decoration-white/50"
+                  >
+                    https://t.me/ACB_AI
+                  </a>
+                </div>
+              </div>
+
+              <div class="space-y-6 text-neutral-400 text-[15px] sm:text-base font-light leading-relaxed">
+                <div class="space-y-2.5">
+                  <p>Pioneered autonomous agent execution inside native messaging</p>
+                  <p>Eliminated logins, regional friction, and subscription sprawl</p>
+                </div>
+                <div class="space-y-2.5">
+                  <p>Context-aware memory across long-running technical sessions</p>
+                  <p>Built real-time multimodal comprehension for text, files &amp; code</p>
+                </div>
+                <div class="space-y-2.5">
+                  <p>High-availability routing with sub-second response streaming</p>
+                  <p>Designed for developers, creators, analysts, and daily thinkers</p>
+                </div>
+                <div>
+                  <p>Always available at @ACB_AI on every device you own</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SECTION 5: ARTIFICIAL INTELLIGENCE & AI AGENTS                      -->
+      <!-- =================================================================== -->
+      <section id="ai-agents" class="bg-black py-20 sm:py-32 lg:py-36 px-5 sm:px-8 lg:px-10 border-t border-white/10">
+        <div class="max-w-5xl mx-auto">
+          <!-- Editorial Intro -->
+          <div class="reveal max-w-3xl mb-14 sm:mb-20">
+            <p class="text-xs sm:text-sm text-neutral-500 mb-3 font-light">
+              Artificial Intelligence &amp; Autonomous Agents
+            </p>
+            <h2 class="text-[2rem] sm:text-5xl md:text-6xl font-light text-white leading-[1.12] tracking-[-0.025em] mb-6 sm:mb-7">
+              Beyond chatbots:<br />
+              What is an AI Agent?
+            </h2>
+            <p class="text-base sm:text-lg font-light text-neutral-400 leading-relaxed">
+              Traditional AI models wait for a prompt and return a static reply. An <span class="text-white font-normal">AI Agent</span> goes further—it understands an objective, breaks it into logical steps, selects the right tools, verifies its own reasoning, and delivers finished outcomes automatically.
             </p>
           </div>
 
-          <div class="reveal">
-            <div class="text-4xl sm:text-5xl md:text-[3.5rem] font-light tracking-[-0.03em] text-white mb-2.5">
-              &lt; 0.8s
+          <!-- Foundation AI vs Autonomous Agents Two-Column Breakdown -->
+          <div class="reveal grid grid-cols-1 md:grid-cols-2 gap-10 sm:gap-14 pb-16 sm:pb-24 border-b border-white/10 mb-16 sm:mb-20">
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.26em] text-neutral-500 mb-3 font-light">
+                Foundation AI Models
+              </p>
+              <h3 class="text-xl sm:text-2xl font-light text-white mb-4">
+                Deep Understanding &amp; Synthesis
+              </h3>
+              <p class="text-sm sm:text-base font-light text-neutral-400 leading-relaxed">
+                Large neural networks trained on vast technical, scientific, and creative knowledge. They excel at rapid explanation, translation, brainstorming, and summarizing complex material on demand.
+              </p>
             </div>
-            <p class="text-sm sm:text-base font-light text-neutral-500">
-              Average time-to-first-token inside Telegram
-            </p>
-          </div>
 
-          <div class="reveal">
-            <div class="text-4xl sm:text-5xl md:text-[3.5rem] font-light tracking-[-0.03em] text-white mb-2.5">
-              99.9%
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.26em] text-neutral-500 mb-3 font-light">
+                Autonomous AI Agents
+              </p>
+              <h3 class="text-xl sm:text-2xl font-light text-white mb-4">
+                Planning, Memory &amp; Execution
+              </h3>
+              <p class="text-sm sm:text-base font-light text-neutral-400 leading-relaxed">
+                Goal-driven systems powered by frontier models that combine structured reasoning, persistent context, and iterative self-checking—turning raw ideas into production-ready code, research briefs, and multi-step plans.
+              </p>
             </div>
-            <p class="text-sm sm:text-base font-light text-neutral-500">
-              Global cloud inference uptime
+          </div>
+
+          <!-- What AI Agents Can Do For You (Clean Minimal 01–06 List) -->
+          <div class="reveal max-w-3xl">
+            <p class="text-xs sm:text-sm text-neutral-500 pb-4 border-b border-white/15 font-light">
+              What AI Agents can do for you
             </p>
+
+            <ol class="divide-y divide-white/10">
+              <li class="py-6 flex items-baseline gap-6 group">
+                <span class="text-xs text-neutral-600 tabular-nums shrink-0 group-hover:text-neutral-300 transition-colors">01</span>
+                <div>
+                  <h4 class="text-base sm:text-lg font-light text-neutral-200 group-hover:text-white transition-colors">
+                    Deep Research &amp; Synthesis
+                  </h4>
+                  <p class="text-sm font-light text-neutral-500 mt-1 leading-relaxed">
+                    Analyzes dense documents, compares perspectives, extracts key facts, and turns hours of research into clear executive summaries.
+                  </p>
+                </div>
+              </li>
+
+              <li class="py-6 flex items-baseline gap-6 group">
+                <span class="text-xs text-neutral-600 tabular-nums shrink-0 group-hover:text-neutral-300 transition-colors">02</span>
+                <div>
+                  <h4 class="text-base sm:text-lg font-light text-neutral-200 group-hover:text-white transition-colors">
+                    Autonomous Engineering &amp; Coding
+                  </h4>
+                  <p class="text-sm font-light text-neutral-500 mt-1 leading-relaxed">
+                    Architects full-stack features, detects subtle bugs, writes clean tests, and refactors complex codebases across modern languages.
+                  </p>
+                </div>
+              </li>
+
+              <li class="py-6 flex items-baseline gap-6 group">
+                <span class="text-xs text-neutral-600 tabular-nums shrink-0 group-hover:text-neutral-300 transition-colors">03</span>
+                <div>
+                  <h4 class="text-base sm:text-lg font-light text-neutral-200 group-hover:text-white transition-colors">
+                    Multi-Step Workflow Automation
+                  </h4>
+                  <p class="text-sm font-light text-neutral-500 mt-1 leading-relaxed">
+                    Plans complex operations, drafts structured communications, and transforms rough notes into repeatable execution checklists.
+                  </p>
+                </div>
+              </li>
+
+              <li class="py-6 flex items-baseline gap-6 group">
+                <span class="text-xs text-neutral-600 tabular-nums shrink-0 group-hover:text-neutral-300 transition-colors">04</span>
+                <div>
+                  <h4 class="text-base sm:text-lg font-light text-neutral-200 group-hover:text-white transition-colors">
+                    Multimodal Vision &amp; Document Analysis
+                  </h4>
+                  <p class="text-sm font-light text-neutral-500 mt-1 leading-relaxed">
+                    Interprets charts, screenshots, PDFs, and structured tables to uncover insights and answer precise follow-up questions.
+                  </p>
+                </div>
+              </li>
+
+              <li class="py-6 flex items-baseline gap-6 group">
+                <span class="text-xs text-neutral-600 tabular-nums shrink-0 group-hover:text-neutral-300 transition-colors">05</span>
+                <div>
+                  <h4 class="text-base sm:text-lg font-light text-neutral-200 group-hover:text-white transition-colors">
+                    Strategic Reasoning &amp; Decision Support
+                  </h4>
+                  <p class="text-sm font-light text-neutral-500 mt-1 leading-relaxed">
+                    Models trade-offs, stress-tests product or business assumptions, and constructs clear step-by-step roadmaps.
+                  </p>
+                </div>
+              </li>
+
+              <li class="py-6 flex items-baseline gap-6 group">
+                <span class="text-xs text-neutral-600 tabular-nums shrink-0 group-hover:text-neutral-300 transition-colors">06</span>
+                <div>
+                  <h4 class="text-base sm:text-lg font-light text-neutral-200 group-hover:text-white transition-colors">
+                    Instant Execution Inside Telegram
+                  </h4>
+                  <p class="text-sm font-light text-neutral-500 mt-1 leading-relaxed">
+                    Runs directly inside @ACB_AI without heavy apps or dashboards—putting autonomous intelligence in your pocket 24/7.
+                  </p>
+                </div>
+              </li>
+            </ol>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Full-Bleed Edge-to-Edge Distributed Neural Cubes Showcase -->
-      <div class="reveal relative w-full min-h-[58vh] sm:min-h-[72vh] md:min-h-[82vh] flex flex-col justify-end overflow-hidden bg-black">
-        <img
-          src="https://images.unsplash.com/photo-1639322537228-f710d846310a?auto=format&fit=crop&w=2200&q=85"
-          alt="Full-screen distributed AI neural cluster cube network"
-          class="absolute inset-0 w-full h-full object-cover object-center opacity-95 filter contrast-125 brightness-[1.06]"
-          onerror="this.src='https://placehold.co/2200x1100/09090b/52525b?text=HYPERSCALE+AI+COMPUTE'"
-        />
-        <!-- Seamless edge fades melting into pure black top & bottom -->
-        <div class="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black pointer-events-none"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent pointer-events-none"></div>
-
-        <!-- Cleanly Aligned Editorial Footer Caption -->
-        <div class="relative z-10 max-w-5xl w-full mx-auto px-6 sm:px-10 pb-8 sm:pb-12">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-white/15 pt-5">
-            <span class="text-[11px] sm:text-xs uppercase tracking-[0.26em] text-neutral-200 font-light">
-              Distributed Neural Cluster &middot; Global Edge Routing
-            </span>
-            <span class="text-xs text-neutral-400 font-light">
-              Built for continuous real-time throughput
-            </span>
-          </div>
+      <!-- =================================================================== -->
+      <!-- SECTION 6: AI ENGINE ARCHITECTURE                                   -->
+      <!-- =================================================================== -->
+      <section class="relative min-h-[78svh] sm:min-h-[85vh] flex items-center py-20 sm:py-32 px-5 sm:px-8 lg:px-10 overflow-hidden bg-black">
+        <!-- Futuristic Compute Facility Backdrop (Locked) -->
+        <div class="absolute inset-0 z-0 pointer-events-none select-none">
+          <img
+            src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=2000&q=85"
+            alt="High-density AI server infrastructure built for global speed"
+            draggable="false"
+            class="protected-media w-full h-full object-cover object-center opacity-55 filter saturate-[0.55] contrast-115 brightness-[0.62]"
+            onerror="this.src='https://placehold.co/1920x1080/09090b/52525b?text=AI+INFRASTRUCTURE'"
+          />
+          <div class="media-shield" aria-hidden="true"></div>
+          <div class="absolute inset-0 bg-gradient-to-b from-black via-black/30 to-black"></div>
+          <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/35"></div>
         </div>
-      </div>
-    </section>
 
-    <!-- ===================================================================== -->
-    <!-- SECTION 9: THE NEXT STEP — AUTONOMOUS AGENTS & MISTY FORTRESS RIDGE   -->
-    <!-- ===================================================================== -->
-    <section class="relative bg-black pt-20 sm:pt-28 pb-0 overflow-hidden">
-      <div class="relative z-10 max-w-5xl mx-auto px-6 sm:px-10 mb-6 sm:mb-10">
-        <div class="reveal max-w-xl">
-          <h2 class="text-4xl sm:text-5xl md:text-6xl font-light text-white leading-[1.12] tracking-[-0.025em] mb-8">
-            The next step:<br />
-            autonomous AI agents
-          </h2>
-          <button
-            id="open-demo-next"
-            type="button"
-            class="inline-flex items-center justify-center gap-3 bg-[#f2f2f2] hover:bg-white text-black text-sm font-medium px-6 py-3.5 rounded-[4px] transition-colors min-w-[138px]"
-          >
-            <span>Watch</span>
-            <span class="text-base leading-none" aria-hidden="true">&rsaquo;</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Dramatic Monochrome Fortress / Misty Cliff Silhouette Melting into Footer Dots -->
-      <div class="relative w-full h-[320px] sm:h-[430px] md:h-[520px] overflow-hidden">
-        <img
-          src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=2200&q=85"
-          alt="Monochrome dark fortress silhouette emerging from mist above the horizon"
-          class="w-full h-full object-cover object-center opacity-85 filter grayscale contrast-125 brightness-[0.72]"
-          onerror="this.src='https://placehold.co/2000x900/09090b/52525b?text=AUTONOMOUS+AGENTS'"
-        />
-        <!-- Ultra-soft multi-layer fade so the fortress melts seamlessly into black & dots below -->
-        <div class="absolute inset-x-0 top-0 h-32 sm:h-44 bg-gradient-to-b from-black via-black/65 to-transparent pointer-events-none"></div>
-        <div class="absolute inset-x-0 bottom-0 h-44 sm:h-56 bg-gradient-to-t from-black via-black/80 to-transparent pointer-events-none"></div>
-        <div class="absolute inset-0 bg-gradient-to-r from-black/50 via-transparent to-black/50 pointer-events-none"></div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- SECTION 10: JOIN US ON OUR JOURNEY — ANIMATED DOTS (Bottom 36904.jpg) -->
-    <!-- ===================================================================== -->
-    <section class="relative bg-black pt-20 sm:pt-28 pb-28 sm:pb-36 px-6 sm:px-10 overflow-hidden">
-      <!-- Interactive Animated Drifting & Twinkling Dot Field Canvas -->
-      <canvas
-        id="journey-dots-canvas"
-        class="absolute inset-0 w-full h-full pointer-events-none z-0"
-        aria-hidden="true"
-      ></canvas>
-
-      <!-- Soft edge vignette so dots melt cleanly from the fortress above and into footer below -->
-      <div
-        class="absolute inset-0 pointer-events-none z-[1]"
-        style="background: radial-gradient(ellipse 85% 78% at 50% 52%, transparent 40%, #000000 100%);"
-        aria-hidden="true"
-      ></div>
-      <div
-        class="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black to-transparent pointer-events-none z-[1]"
-        aria-hidden="true"
-      ></div>
-
-      <div class="relative z-10 max-w-5xl mx-auto">
-        <div class="reveal max-w-lg">
-          <h2 class="text-4xl sm:text-5xl md:text-6xl font-light text-white leading-[1.12] tracking-[-0.025em] mb-9">
-            Join us on<br />
-            our journey.
-          </h2>
-
-          <div class="flex flex-col sm:flex-row sm:items-center gap-3.5">
+        <div class="relative z-10 max-w-5xl w-full mx-auto">
+          <div class="reveal max-w-xl sm:ml-auto">
+            <h2 class="text-[2rem] sm:text-5xl md:text-6xl font-light text-white leading-[1.12] tracking-[-0.025em] mb-5 sm:mb-6">
+              An AI engine built for speed and scale
+            </h2>
+            <p class="text-[15px] sm:text-lg font-light text-neutral-300 leading-relaxed mb-8 sm:mb-9 max-w-md">
+              Combining reasoning, memory, and autonomous agent workflows all under one roof inside Telegram.
+            </p>
             <a
               href="https://t.me/ACB_AI"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center justify-center gap-3 bg-[#f2f2f2] hover:bg-white text-black text-sm font-medium px-6 py-3.5 rounded-[4px] transition-colors w-fit min-w-[196px]"
+              class="inline-flex items-center justify-center gap-3 bg-[#f2f2f2] hover:bg-white text-black text-sm font-medium px-6 py-3.5 rounded-[4px] transition-colors w-full sm:w-auto"
             >
-              <!-- Crisp Telegram Paper-Plane Icon -->
-              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M21.93 3.24a1 1 0 0 0-1.08-.15L2.63 10.65a1 1 0 0 0 .06 1.87l4.64 1.56 1.77 5.51a1 1 0 0 0 1.65.41l2.6-2.46 4.53 3.31a1 1 0 0 0 1.57-.61l2.8-15.9a1 1 0 0 0-.32-.9Zm-4.09 3.6-8.1 7.36-.34 2.86-1.08-3.36 9.52-6.86Z" />
-              </svg>
-              <span>Join @ACB_AI</span>
+              <span>Launch @ACB_AI</span>
               <span class="text-base leading-none" aria-hidden="true">&rsaquo;</span>
             </a>
+          </div>
+        </div>
+      </section>
 
+      <!-- =================================================================== -->
+      <!-- SECTION 7: CLOUD NEURAL COMPUTE & TELEGRAM                          -->
+      <!-- =================================================================== -->
+      <section class="bg-black pb-20 sm:pb-32 lg:pb-36 overflow-hidden">
+        <!-- Orbital / Always-Online Visual Banner (Locked) -->
+        <div class="relative w-full h-56 sm:h-80 md:h-[420px] overflow-hidden mb-12 sm:mb-20 select-none">
+          <img
+            src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=2000&q=85"
+            alt="Global illuminated orbital network representing always-online Telegram AI"
+            draggable="false"
+            class="protected-media w-full h-full object-cover object-center opacity-85 filter contrast-115 brightness-[0.75]"
+            onerror="this.src='https://placehold.co/1920x700/09090b/52525b?text=ALWAYS+ONLINE'"
+          />
+          <div class="media-shield" aria-hidden="true"></div>
+          <div class="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black"></div>
+
+          <!-- Bold Top-Right Display Typography -->
+          <div class="absolute inset-0 max-w-5xl mx-auto px-5 sm:px-8 lg:px-10 flex items-center justify-end">
+            <div class="reveal text-right select-none">
+              <p class="text-[10px] sm:text-xs font-extrabold tracking-[0.24em] uppercase text-neutral-200 mb-1">
+                IT'S
+              </p>
+              <p class="text-[1.75rem] sm:text-5xl md:text-6xl font-black uppercase tracking-[-0.04em] leading-[0.88] text-white drop-shadow-[0_6px_28px_rgba(0,0,0,0.85)]">
+                ALWAYS<br />
+                ONLINE<span class="text-[11px] sm:text-base font-bold align-baseline ml-1 tracking-normal">IN</span><br />
+                TELEGRAM
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section Heading & Clean 01–06 Friction List -->
+        <div class="max-w-5xl mx-auto px-5 sm:px-8 lg:px-10">
+          <div class="reveal max-w-2xl mb-12 sm:mb-16">
+            <p class="text-xs sm:text-sm text-neutral-500 mb-3 font-light">
+              Cloud neural compute
+            </p>
+            <h2 class="text-[2rem] sm:text-5xl md:text-6xl font-light text-white leading-[1.12] tracking-[-0.025em]">
+              Telegram: the only truly scalable interface for the future of AI
+            </h2>
+          </div>
+
+          <div class="reveal max-w-2xl">
+            <p class="text-xs sm:text-sm text-neutral-500 pb-4 border-b border-white/15 font-light">
+              Friction of legacy AI platforms eliminated
+            </p>
+
+            <ol class="divide-y divide-white/10">
+              <li class="py-5 flex items-baseline gap-6 group">
+                <span class="text-xs text-neutral-600 tabular-nums group-hover:text-neutral-300 transition-colors">01</span>
+                <span class="text-base sm:text-lg font-light text-neutral-300 group-hover:text-white transition-colors">
+                  Regional barriers &amp; VPN friction
+                </span>
+              </li>
+              <li class="py-5 flex items-baseline gap-6 group">
+                <span class="text-xs text-neutral-600 tabular-nums group-hover:text-neutral-300 transition-colors">02</span>
+                <span class="text-base sm:text-lg font-light text-neutral-300 group-hover:text-white transition-colors">
+                  Complex sign-ups &amp; verification
+                </span>
+              </li>
+              <li class="py-5 flex items-baseline gap-6 group">
+                <span class="text-xs text-neutral-600 tabular-nums group-hover:text-neutral-300 transition-colors">03</span>
+                <span class="text-base sm:text-lg font-light text-neutral-300 group-hover:text-white transition-colors">
+                  Multiple costly subscriptions
+                </span>
+              </li>
+              <li class="py-5 flex items-baseline gap-6 group">
+                <span class="text-xs text-neutral-600 tabular-nums group-hover:text-neutral-300 transition-colors">04</span>
+                <span class="text-base sm:text-lg font-light text-neutral-300 group-hover:text-white transition-colors">
+                  Fragmented text, code &amp; vision tools
+                </span>
+              </li>
+              <li class="py-5 flex items-baseline gap-6 group">
+                <span class="text-xs text-neutral-600 tabular-nums group-hover:text-neutral-300 transition-colors">05</span>
+                <span class="text-base sm:text-lg font-light text-neutral-300 group-hover:text-white transition-colors">
+                  Latency spikes &amp; server downtime
+                </span>
+              </li>
+              <li class="py-5 flex items-baseline gap-6 group">
+                <span class="text-xs text-neutral-600 tabular-nums group-hover:text-neutral-300 transition-colors">06</span>
+                <span class="text-base sm:text-lg font-light text-neutral-300 group-hover:text-white transition-colors">
+                  Heavy standalone app installations
+                </span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SECTION 8: SCALING FOR MASSIVE CAPACITY (Full-Bleed Neural Cubes)   -->
+      <!-- =================================================================== -->
+      <section class="relative bg-black pt-20 sm:pt-32 lg:pt-36 pb-10 sm:pb-20 overflow-hidden">
+        <div class="max-w-5xl mx-auto px-5 sm:px-8 lg:px-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-14 items-end mb-12 sm:mb-20">
+            <div class="reveal lg:col-span-7">
+              <p class="text-xs sm:text-sm text-neutral-500 mb-3 font-light">
+                Hyperscale infrastructure
+              </p>
+              <h2 class="text-[2rem] sm:text-5xl md:text-6xl font-light text-white leading-[1.12] tracking-[-0.025em]">
+                Scaling for<br />
+                massive capacity
+              </h2>
+            </div>
+
+            <p class="reveal lg:col-span-5 text-sm sm:text-base font-light text-neutral-400 leading-relaxed">
+              Distributed GPU clusters and adaptive neural routing engineered to serve millions of concurrent reasoning, code, and agent tasks without bottlenecks.
+            </p>
+          </div>
+
+          <!-- Stacked cleanly on mobile, 3-column on desktop -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-10 sm:gap-12 mb-14 sm:mb-24">
+            <div class="reveal">
+              <div class="text-3xl sm:text-4xl md:text-[3.5rem] font-light tracking-[-0.03em] text-white mb-2">
+                100 Billion+
+              </div>
+              <p class="text-sm sm:text-base font-light text-neutral-500">
+                Neural parameters powering deep reasoning
+              </p>
+            </div>
+
+            <div class="reveal">
+              <div class="text-3xl sm:text-4xl md:text-[3.5rem] font-light tracking-[-0.03em] text-white mb-2">
+                &lt; 0.8s
+              </div>
+              <p class="text-sm sm:text-base font-light text-neutral-500">
+                Average time-to-first-token inside Telegram
+              </p>
+            </div>
+
+            <div class="reveal">
+              <div class="text-3xl sm:text-4xl md:text-[3.5rem] font-light tracking-[-0.03em] text-white mb-2">
+                99.9%
+              </div>
+              <p class="text-sm sm:text-base font-light text-neutral-500">
+                Global cloud inference uptime
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full-Bleed Edge-to-Edge Distributed Neural Cubes Showcase (Locked) -->
+        <div class="reveal relative w-full min-h-[46vh] sm:min-h-[68vh] md:min-h-[80vh] flex flex-col justify-end overflow-hidden bg-black select-none">
+          <img
+            src="https://images.unsplash.com/photo-1639322537228-f710d846310a?auto=format&fit=crop&w=2200&q=85"
+            alt="Full-screen distributed AI neural cluster cube network"
+            draggable="false"
+            class="protected-media absolute inset-0 w-full h-full object-cover object-center opacity-95 filter contrast-125 brightness-[1.06]"
+            onerror="this.src='https://placehold.co/2200x1100/09090b/52525b?text=HYPERSCALE+AI+COMPUTE'"
+          />
+          <div class="media-shield" aria-hidden="true"></div>
+          <!-- Seamless edge fades melting into pure black top & bottom -->
+          <div class="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black pointer-events-none"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent pointer-events-none"></div>
+
+          <!-- Cleanly Aligned Editorial Footer Caption -->
+          <div class="relative z-10 max-w-5xl w-full mx-auto px-5 sm:px-8 lg:px-10 pb-8 sm:pb-12">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-white/15 pt-5">
+              <span class="text-[10px] sm:text-xs uppercase tracking-[0.24em] text-neutral-200 font-light">
+                Distributed Neural Cluster &middot; Global Edge Routing
+              </span>
+              <span class="text-xs text-neutral-400 font-light">
+                Built for continuous real-time throughput
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- SECTION 9: THE NEXT STEP — FORTRESS EMERGING FROM THE RIGHT         -->
+      <!-- =================================================================== -->
+      <section class="relative bg-black min-h-[540px] sm:min-h-[640px] md:min-h-[740px] flex flex-col justify-start sm:justify-center overflow-hidden">
+        <!-- Monochrome Fortress Anchored to the Right & Fading Softly Leftward (Locked) -->
+        <div class="absolute inset-y-0 right-0 w-full sm:w-[88%] md:w-[76%] lg:w-[68%] z-0 pointer-events-none select-none overflow-hidden">
+          <img
+            src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=2200&q=85"
+            alt="Monochrome dark fortress tower emerging from mist on the right side"
+            draggable="false"
+            class="protected-media w-full h-full object-cover object-[42%_16%] sm:object-[48%_16%] translate-x-[12%] sm:translate-x-[5%] md:translate-x-0 scale-[1.18] sm:scale-[1.08] md:scale-100 opacity-90 filter grayscale contrast-125 brightness-[0.84]"
+            onerror="this.src='https://placehold.co/2000x1100/09090b/52525b?text=AUTONOMOUS+AGENTS'"
+          />
+          <div class="media-shield" aria-hidden="true"></div>
+          <!-- Soft left-edge melt so the fortress emerges smoothly from the right side -->
+          <div class="absolute inset-y-0 left-0 w-3/4 sm:w-3/5 bg-gradient-to-r from-black via-black/70 to-transparent"></div>
+          <!-- Soft top fade keeping the fortress spire clearly visible -->
+          <div class="absolute inset-x-0 top-0 h-24 sm:h-36 bg-gradient-to-b from-black via-black/45 to-transparent"></div>
+          <!-- Seamless bottom melt into the animated dot field below -->
+          <div class="absolute inset-x-0 bottom-0 h-44 sm:h-56 bg-gradient-to-t from-black via-black/80 to-transparent"></div>
+        </div>
+
+        <!-- Overlaid Editorial Heading & Soft Frosted Glass Button -->
+        <div class="relative z-10 max-w-5xl w-full mx-auto px-5 sm:px-8 lg:px-10 pt-20 sm:pt-24 pb-24 sm:pb-28">
+          <div class="reveal max-w-[18.5rem] sm:max-w-lg md:max-w-xl">
+            <h2 class="text-[2.1rem] sm:text-5xl md:text-6xl font-light text-white leading-[1.12] tracking-[-0.025em] mb-7 sm:mb-8 drop-shadow-[0_4px_24px_rgba(0,0,0,0.75)]">
+              The next step:<br />
+              autonomous AI agents
+            </h2>
             <button
+              id="open-demo-next"
               type="button"
-              data-copy-handle="@ACB_AI"
-              class="inline-flex items-center justify-center gap-2 bg-white/[0.04] hover:bg-white/[0.09] border border-white/15 text-neutral-300 hover:text-white text-sm font-light px-6 py-3.5 rounded-[4px] transition-colors w-fit min-w-[152px]"
+              class="inline-flex items-center justify-center gap-3 bg-white/[0.11] hover:bg-white/[0.18] active:bg-white/[0.22] backdrop-blur-xl border border-white/20 hover:border-white/35 text-white text-sm font-normal px-6 py-3.5 rounded-[8px] shadow-[0_8px_30px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.24)] transition-all duration-300 w-fit min-w-[144px]"
             >
-              <span>Copy @ACB_AI</span>
+              <span>Watch</span>
+              <span class="text-base leading-none opacity-90" aria-hidden="true">&rsaquo;</span>
             </button>
           </div>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
 
-  <!-- ======================================================================= -->
-  <!-- ULTRA-MINIMAL FOOTER                                                    -->
-  <!-- ======================================================================= -->
-  <footer class="relative z-10 bg-black border-t border-white/10 py-8 px-6 sm:px-10">
-    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-neutral-500 font-light">
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4">
-        <div class="flex items-center gap-2">
-          <span>Designed and built for</span>
-          <span class="inline-flex items-start">
-            <span class="acbai-wordmark text-xs tracking-wider">ACBAI</span>
-            <svg class="acbai-star-sway w-2 h-2 text-[#bfe2ff] ml-0.5 -mt-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 0C12.7 7.6 16.4 11.3 24 12C16.4 12.7 12.7 16.4 12 24C11.3 16.4 7.6 12.7 0 12C7.6 11.3 11.3 7.6 12 0Z" />
-            </svg>
-          </span>
+      <!-- =================================================================== -->
+      <!-- SECTION 10: JOIN US ON OUR JOURNEY — ANIMATED DOTS                  -->
+      <!-- =================================================================== -->
+      <section class="relative bg-black pt-16 sm:pt-28 pb-24 sm:pb-36 px-5 sm:px-8 lg:px-10 overflow-hidden">
+        <!-- Interactive Animated Drifting & Twinkling Dot Field Canvas -->
+        <canvas
+          id="journey-dots-canvas"
+          class="absolute inset-0 w-full h-full pointer-events-none z-0"
+          aria-hidden="true"
+        ></canvas>
+
+        <!-- Soft edge vignette so dots melt cleanly from the fortress above and into footer below -->
+        <div
+          class="absolute inset-0 pointer-events-none z-[1]"
+          style="background: radial-gradient(ellipse 85% 78% at 50% 52%, transparent 40%, #000000 100%);"
+          aria-hidden="true"
+        ></div>
+        <div
+          class="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black to-transparent pointer-events-none z-[1]"
+          aria-hidden="true"
+        ></div>
+
+        <div class="relative z-10 max-w-5xl mx-auto">
+          <div class="reveal max-w-lg">
+            <h2 class="text-[2.15rem] sm:text-5xl md:text-6xl font-light text-white leading-[1.12] tracking-[-0.025em] mb-8 sm:mb-9">
+              Join us on<br />
+              our journey.
+            </h2>
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-3.5">
+              <a
+                href="https://t.me/ACB_AI"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-3 bg-[#f2f2f2] hover:bg-white text-black text-sm font-medium px-6 py-3.5 rounded-[4px] transition-colors w-full sm:w-auto sm:min-w-[196px]"
+              >
+                <!-- Crisp Telegram Paper-Plane Icon -->
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M21.93 3.24a1 1 0 0 0-1.08-.15L2.63 10.65a1 1 0 0 0 .06 1.87l4.64 1.56 1.77 5.51a1 1 0 0 0 1.65.41l2.6-2.46 4.53 3.31a1 1 0 0 0 1.57-.61l2.8-15.9a1 1 0 0 0-.32-.9Zm-4.09 3.6-8.1 7.36-.34 2.86-1.08-3.36 9.52-6.86Z" />
+                </svg>
+                <span>Join @ACB_AI</span>
+                <span class="text-base leading-none" aria-hidden="true">&rsaquo;</span>
+              </a>
+
+              <button
+                type="button"
+                data-copy-handle="@ACB_AI"
+                class="inline-flex items-center justify-center gap-2 bg-white/[0.04] hover:bg-white/[0.09] border border-white/15 text-neutral-300 hover:text-white text-sm font-light px-6 py-3.5 rounded-[4px] transition-colors w-full sm:w-auto sm:min-w-[152px]"
+              >
+                <span>Copy @ACB_AI</span>
+              </button>
+            </div>
+          </div>
         </div>
-        <span class="hidden sm:inline text-white/15">|</span>
-        <p class="text-neutral-500">&copy; 2026 ACBAI. All rights reserved.</p>
-      </div>
+      </section>
+    </main>
 
-      <div class="flex flex-wrap items-center gap-4 sm:gap-5">
-        <a
-          href="https://sponsoracb.ir"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="text-neutral-400 hover:text-white transition-colors tracking-wider"
-        >
-          sponsoracb.ir
-        </a>
-        <span class="text-white/15">|</span>
-        <a
-          href="https://t.me/ACB_AI"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="text-neutral-400 hover:text-white transition-colors tracking-wider"
-        >
-          t.me/ACB_AI
-        </a>
+    <!-- ===================================================================== -->
+    <!-- ULTRA-MINIMAL FOOTER                                                  -->
+    <!-- ===================================================================== -->
+    <footer class="relative z-10 bg-black border-t border-white/10 py-8 px-5 sm:px-8 lg:px-10">
+      <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-neutral-500 font-light">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4">
+          <div class="flex items-center gap-2">
+            <span>Designed and built for</span>
+            <span class="inline-flex items-start">
+              <span class="acbai-wordmark text-xs tracking-wider">ACBAI</span>
+              <svg class="acbai-star-sway w-2 h-2 text-[#bfe2ff] ml-0.5 -mt-0.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 0C12.7 7.6 16.4 11.3 24 12C16.4 12.7 12.7 16.4 12 24C11.3 16.4 7.6 12.7 0 12C7.6 11.3 11.3 7.6 12 0Z" />
+              </svg>
+            </span>
+          </div>
+          <span class="hidden sm:inline text-white/15">|</span>
+          <p class="text-neutral-500">&copy; 2026 ACBAI. All rights reserved.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 sm:gap-5">
+          <a
+            href="https://sponsoracb.ir"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-neutral-400 hover:text-white transition-colors tracking-wider"
+          >
+            sponsoracb.ir
+          </a>
+          <span class="text-white/15">|</span>
+          <a
+            href="https://t.me/ACB_AI"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-neutral-400 hover:text-white transition-colors tracking-wider"
+          >
+            t.me/ACB_AI
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- INTERACTIVE ACBAI AGENT PREVIEW MODAL ("Watch")                       -->
+    <!-- ===================================================================== -->
+    <div
+      id="demo-modal"
+      class="fixed inset-0 z-[100] hidden items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="demo-modal-title"
+    >
+      <div class="relative w-full max-w-xl max-h-[90svh] flex flex-col bg-[#0a0a0c] border border-white/15 rounded-[6px] overflow-hidden shadow-2xl">
+        <!-- Modal Top Bar -->
+        <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+          <div class="flex items-center gap-2.5">
+            <div class="w-6 h-6 rounded-[5px] acbai-icon-badge flex items-center justify-center">
+              <svg class="w-3 h-3 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 0C12.7 7.6 16.4 11.3 24 12C16.4 12.7 12.7 16.4 12 24C11.3 16.4 7.6 12.7 0 12C7.6 11.3 11.3 7.6 12 0Z" />
+              </svg>
+            </div>
+            <div>
+              <h3 id="demo-modal-title" class="text-sm font-medium text-white leading-none">
+                ACBAI Live Preview
+              </h3>
+              <p class="text-[11px] text-neutral-500 mt-0.5">
+                Simulated Agent &middot; Full engine on @ACB_AI
+              </p>
+            </div>
+          </div>
+
+          <button
+            id="close-demo-modal"
+            type="button"
+            class="text-neutral-400 hover:text-white p-2 rounded-[4px] hover:bg-white/5 transition-colors"
+            aria-label="Close preview"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Simulated Chat Output -->
+        <div id="demo-chat-log" class="p-4 sm:p-5 h-60 sm:h-72 overflow-y-auto space-y-4 text-sm font-light">
+          <div class="flex items-start gap-3">
+            <span class="text-[10px] uppercase tracking-widest text-neutral-500 pt-1 shrink-0">ACBAI</span>
+            <div class="bg-white/[0.04] border border-white/10 rounded-[4px] px-4 py-3 text-neutral-200 leading-relaxed">
+              Welcome to <span class="text-white font-normal">ACBAI</span>. Select a capability below or ask a question to preview our autonomous reasoning engine.
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Prompt Pills -->
+        <div class="px-5 pb-3 flex flex-wrap gap-2">
+          <button
+            type="button"
+            data-demo-prompt="Explain how an autonomous AI agent plans multi-step tasks."
+            class="text-xs text-neutral-400 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 rounded-[4px] px-3 py-1.5 transition-colors"
+          >
+            How AI Agents work
+          </button>
+          <button
+            type="button"
+            data-demo-prompt="Write a clean Python async worker pattern."
+            class="text-xs text-neutral-400 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 rounded-[4px] px-3 py-1.5 transition-colors"
+          >
+            Code synthesis
+          </button>
+          <button
+            type="button"
+            data-demo-prompt="Why run frontier AI natively inside Telegram?"
+            class="text-xs text-neutral-400 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 rounded-[4px] px-3 py-1.5 transition-colors"
+          >
+            Why Telegram?
+          </button>
+        </div>
+
+        <!-- Input Form & Direct Telegram CTA -->
+        <form id="demo-chat-form" class="p-4 border-t border-white/10 flex items-center gap-2.5 bg-black/60">
+          <input
+            id="demo-chat-input"
+            type="text"
+            placeholder="Ask ACBAI anything..."
+            autocomplete="off"
+            class="flex-1 bg-white/[0.05] border border-white/15 focus:border-white/40 rounded-[4px] px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none"
+          />
+          <button
+            type="submit"
+            class="bg-[#f2f2f2] hover:bg-white text-black text-xs font-medium px-4 py-2.5 rounded-[4px] transition-colors shrink-0"
+          >
+            Send
+          </button>
+          <a
+            href="https://t.me/ACB_AI"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden sm:inline-flex items-center text-xs text-neutral-300 hover:text-white border border-white/15 rounded-[4px] px-3 py-2.5 transition-colors shrink-0"
+          >
+            Open Bot &rsaquo;
+          </a>
+        </form>
       </div>
     </div>
-  </footer>
 
-  <!-- ======================================================================= -->
-  <!-- INTERACTIVE ACBAI AGENT PREVIEW MODAL ("Watch")                         -->
-  <!-- ======================================================================= -->
-  <div
-    id="demo-modal"
-    class="fixed inset-0 z-[100] hidden items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="demo-modal-title"
-  >
-    <div class="relative w-full max-w-xl bg-[#0a0a0c] border border-white/15 rounded-[6px] overflow-hidden shadow-2xl">
-      <!-- Modal Top Bar -->
-      <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
-        <div class="flex items-center gap-2.5">
-          <div class="w-6 h-6 rounded-[5px] acbai-icon-badge flex items-center justify-center">
-            <svg class="w-3 h-3 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 0C12.7 7.6 16.4 11.3 24 12C16.4 12.7 12.7 16.4 12 24C11.3 16.4 7.6 12.7 0 12C7.6 11.3 11.3 7.6 12 0Z" />
-            </svg>
-          </div>
-          <div>
-            <h3 id="demo-modal-title" class="text-sm font-medium text-white leading-none">
-              ACBAI Live Preview
-            </h3>
-            <p class="text-[11px] text-neutral-500 mt-0.5">
-              Simulated Agent &middot; Full engine on @ACB_AI
-            </p>
-          </div>
-        </div>
-
-        <button
-          id="close-demo-modal"
-          type="button"
-          class="text-neutral-400 hover:text-white p-2 rounded-[4px] hover:bg-white/5 transition-colors"
-          aria-label="Close preview"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Simulated Chat Output -->
-      <div id="demo-chat-log" class="p-5 h-72 overflow-y-auto space-y-4 text-sm font-light">
-        <div class="flex items-start gap-3">
-          <span class="text-[10px] uppercase tracking-widest text-neutral-500 pt-1 shrink-0">ACBAI</span>
-          <div class="bg-white/[0.04] border border-white/10 rounded-[4px] px-4 py-3 text-neutral-200 leading-relaxed">
-            Welcome to <span class="text-white font-normal">ACBAI</span>. Select a capability below or ask a question to preview our autonomous reasoning engine.
-          </div>
-        </div>
-      </div>
-
-      <!-- Quick Prompt Pills -->
-      <div class="px-5 pb-3 flex flex-wrap gap-2">
-        <button
-          type="button"
-          data-demo-prompt="Explain how an autonomous AI agent plans multi-step tasks."
-          class="text-xs text-neutral-400 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 rounded-[4px] px-3 py-1.5 transition-colors"
-        >
-          How AI Agents work
-        </button>
-        <button
-          type="button"
-          data-demo-prompt="Write a clean Python async worker pattern."
-          class="text-xs text-neutral-400 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 rounded-[4px] px-3 py-1.5 transition-colors"
-        >
-          Code synthesis
-        </button>
-        <button
-          type="button"
-          data-demo-prompt="Why run frontier AI natively inside Telegram?"
-          class="text-xs text-neutral-400 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 rounded-[4px] px-3 py-1.5 transition-colors"
-        >
-          Why Telegram?
-        </button>
-      </div>
-
-      <!-- Input Form & Direct Telegram CTA -->
-      <form id="demo-chat-form" class="p-4 border-t border-white/10 flex items-center gap-2.5 bg-black/60">
-        <input
-          id="demo-chat-input"
-          type="text"
-          placeholder="Ask ACBAI anything..."
-          autocomplete="off"
-          class="flex-1 bg-white/[0.05] border border-white/15 focus:border-white/40 rounded-[4px] px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none"
-        />
-        <button
-          type="submit"
-          class="bg-[#f2f2f2] hover:bg-white text-black text-xs font-medium px-4 py-2.5 rounded-[4px] transition-colors shrink-0"
-        >
-          Send
-        </button>
-        <a
-          href="https://t.me/ACB_AI"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="hidden sm:inline-flex items-center text-xs text-neutral-300 hover:text-white border border-white/15 rounded-[4px] px-3 py-2.5 transition-colors shrink-0"
-        >
-          Open Bot &rsaquo;
-        </a>
-      </form>
+    <!-- ===================================================================== -->
+    <!-- FLOATING TOAST MESSAGE BOX (Replaces alert)                           -->
+    <!-- ===================================================================== -->
+    <div
+      id="toast-box"
+      role="status"
+      aria-live="polite"
+      class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] pointer-events-none opacity-0 translate-y-2 transition-all duration-300 bg-[#141417] border border-white/15 text-white text-xs font-light tracking-wide px-4 py-2.5 rounded-[4px] shadow-2xl"
+    >
+      Copied @ACB_AI to clipboard
     </div>
-  </div>
+
+  </div><!-- /#site-shell -->
 
   <!-- ======================================================================= -->
-  <!-- FLOATING TOAST MESSAGE BOX (Replaces alert)                             -->
-  <!-- ======================================================================= -->
-  <div
-    id="toast-box"
-    role="status"
-    aria-live="polite"
-    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] pointer-events-none opacity-0 translate-y-2 transition-all duration-300 bg-[#141417] border border-white/15 text-white text-xs font-light tracking-wide px-4 py-2.5 rounded-[4px] shadow-2xl"
-  >
-    Copied @ACB_AI to clipboard
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- JAVASCRIPT: HEADER HAZE, REVEAL, ANIMATED DOTS CANVAS, MODAL & COPY     -->
+  <!-- JAVASCRIPT: ZOOM LOCK, IMAGE LOCK, IRAN IP GEO-BLOCK & INTERACTIVITY    -->
   <!-- ======================================================================= -->
   <script>
     (function () {
       'use strict';
+
+      /* --------------------------------------------------------------------- */
+      /* 0A. Strict Zoom Lock (Desktop Ctrl/Cmd Wheel, Keys, Pinch & DoubleTap)*/
+      /* --------------------------------------------------------------------- */
+      function initZoomLock() {
+        try {
+          /* Block Ctrl/Cmd + Mouse Wheel zoom */
+          window.addEventListener(
+            'wheel',
+            function (e) {
+              if (e.ctrlKey || e.metaKey) {
+                e.preventDefault();
+              }
+            },
+            { passive: false }
+          );
+
+          /* Block keyboard zoom shortcuts (Ctrl/Cmd + '+', '-', '=', '0') */
+          document.addEventListener('keydown', function (e) {
+            if (e.ctrlKey || e.metaKey) {
+              var k = e.key;
+              if (k === '+' || k === '-' || k === '=' || k === '_' || k === '0') {
+                e.preventDefault();
+              }
+            }
+          });
+
+          /* Block iOS Safari pinch gestures */
+          ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (evt) {
+            document.addEventListener(
+              evt,
+              function (e) {
+                e.preventDefault();
+              },
+              { passive: false }
+            );
+          });
+
+          /* Block multi-finger pinch zoom */
+          document.addEventListener(
+            'touchmove',
+            function (e) {
+              if (e.touches && e.touches.length > 1) {
+                e.preventDefault();
+              }
+            },
+            { passive: false }
+          );
+
+          /* Block rapid double-tap zoom on mobile while keeping buttons responsive */
+          var lastTouchEnd = 0;
+          document.addEventListener(
+            'touchend',
+            function (e) {
+              var now = Date.now();
+              if (now - lastTouchEnd <= 300) {
+                var target = e.target;
+                var isInteractive =
+                  target &&
+                  target.closest &&
+                  target.closest('button, a, input, textarea, [role="button"]');
+                if (!isInteractive) {
+                  e.preventDefault();
+                }
+              }
+              lastTouchEnd = now;
+            },
+            { passive: false }
+          );
+        } catch (err) {
+          console.error('Zoom lock init error:', err);
+        }
+      }
+
+      /* --------------------------------------------------------------------- */
+      /* 0B. Image & Media Protection (No Right-Click, No Drag, No Save-As)    */
+      /* --------------------------------------------------------------------- */
+      function initMediaProtection() {
+        try {
+          /* Prevent context menu globally so images cannot be saved or opened in new tab */
+          document.addEventListener('contextmenu', function (e) {
+            e.preventDefault();
+          });
+
+          /* Prevent dragging any image or media element */
+          document.addEventListener('dragstart', function (e) {
+            if (e.target && (e.target.tagName === 'IMG' || e.target.closest('img'))) {
+              e.preventDefault();
+            }
+          });
+
+          /* Block Save-Page shortcut (Ctrl/Cmd + S) and View-Source (Ctrl/Cmd + U) */
+          document.addEventListener('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && e.key) {
+              var lower = e.key.toLowerCase();
+              if (lower === 's' || lower === 'u') {
+                e.preventDefault();
+              }
+            }
+          });
+
+          /* Reinforce draggable=false on every image */
+          document.querySelectorAll('img').forEach(function (img) {
+            img.setAttribute('draggable', 'false');
+          });
+        } catch (err) {
+          console.error('Media protection init error:', err);
+        }
+      }
+
+      /* --------------------------------------------------------------------- */
+      /* 0C. Iran IP Geo-Blocking (Multi-Provider Fallback + Exact ACBAI UI)   */
+      /* --------------------------------------------------------------------- */
+      function fetchWithTimeout(url, timeoutMs) {
+        return new Promise(function (resolve, reject) {
+          var settled = false;
+          var timer = setTimeout(function () {
+            if (!settled) {
+              settled = true;
+              reject(new Error('Timeout'));
+            }
+          }, timeoutMs || 3500);
+
+          fetch(url, { method: 'GET', cache: 'no-store' })
+            .then(function (res) {
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return res.json();
+            })
+            .then(function (data) {
+              if (!settled) {
+                settled = true;
+                clearTimeout(timer);
+                resolve(data);
+              }
+            })
+            .catch(function (err) {
+              if (!settled) {
+                settled = true;
+                clearTimeout(timer);
+                reject(err);
+              }
+            });
+        });
+      }
+
+      function showGeoBlock(ipText) {
+        var overlay = document.getElementById('geo-block-overlay');
+        var ipEl = document.getElementById('geo-ip-value');
+        if (ipEl) {
+          ipEl.textContent = ipText || 'Iran (IR)';
+        }
+        document.body.classList.add('geo-blocked');
+        if (overlay) {
+          overlay.classList.remove('hidden');
+          overlay.classList.add('flex');
+        }
+      }
+
+      function hideGeoBlock() {
+        var overlay = document.getElementById('geo-block-overlay');
+        document.body.classList.remove('geo-blocked');
+        if (overlay) {
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+        }
+      }
+
+      function checkIranIpAccess() {
+        /* Optional owner preview mode: append ?preview_block=1 to URL to inspect block screen */
+        try {
+          var params = new URLSearchParams(window.location.search);
+          if (params.get('preview_block') === '1') {
+            showGeoBlock('Preview Mode (IR)');
+            return Promise.resolve(true);
+          }
+        } catch (e) {
+          /* ignore URL parsing issues */
+        }
+
+        /* Cascading CORS-friendly HTTPS Geo-IP endpoints */
+        var providers = [
+          {
+            url: 'https://api.country.is/',
+            parse: function (d) {
+              return { country: (d && d.country ? String(d.country).toUpperCase() : ''), ip: d && d.ip ? d.ip : '' };
+            },
+          },
+          {
+            url: 'https://ipwho.is/',
+            parse: function (d) {
+              return {
+                country: (d && d.country_code ? String(d.country_code).toUpperCase() : ''),
+                ip: d && d.ip ? d.ip : '',
+              };
+            },
+          },
+          {
+            url: 'https://get.geojs.io/v1/ip/country.json',
+            parse: function (d) {
+              return { country: (d && d.country ? String(d.country).toUpperCase() : ''), ip: d && d.ip ? d.ip : '' };
+            },
+          },
+          {
+            url: 'https://ipapi.co/json/',
+            parse: function (d) {
+              return {
+                country: (d && d.country_code ? String(d.country_code).toUpperCase() : ''),
+                ip: d && d.ip ? d.ip : '',
+              };
+            },
+          },
+        ];
+
+        function tryProvider(index) {
+          if (index >= providers.length) {
+            return Promise.resolve(false);
+          }
+          var p = providers[index];
+          return fetchWithTimeout(p.url, 3200)
+            .then(function (data) {
+              var info = p.parse(data);
+              if (!info.country) {
+                return tryProvider(index + 1);
+              }
+              if (info.country === 'IR') {
+                showGeoBlock(info.ip || 'Iran IP');
+                return true;
+              }
+              hideGeoBlock();
+              return false;
+            })
+            .catch(function () {
+              return tryProvider(index + 1);
+            });
+        }
+
+        return tryProvider(0);
+      }
+
+      function initGeoRetryButton() {
+        var retryBtn = document.getElementById('geo-retry-btn');
+        var retryLabel = document.getElementById('geo-retry-label');
+        if (!retryBtn) return;
+
+        retryBtn.addEventListener('click', function () {
+          if (retryLabel) retryLabel.textContent = 'Checking...';
+          retryBtn.disabled = true;
+
+          checkIranIpAccess().then(function (isBlocked) {
+            retryBtn.disabled = false;
+            if (retryLabel) {
+              retryLabel.textContent = isBlocked ? 'Still Restricted — Retry' : 'Verify Connection';
+            }
+          });
+        });
+      }
 
       /* --------------------------------------------------------------------- */
       /* 1. Sticky Header Soft Haze Activation on Scroll                       */
@@ -1491,8 +1916,12 @@
         }
       }
 
-      /* Boot all modules safely after window load */
+      /* Boot all protection & UI modules safely */
       window.addEventListener('DOMContentLoaded', function () {
+        initZoomLock();
+        initMediaProtection();
+        initGeoRetryButton();
+        checkIranIpAccess();
         initHeaderScroll();
         initScrollReveal();
         initJourneyDotsCanvas();
@@ -1503,3 +1932,4 @@
   </script>
 </body>
 </html>
+```
